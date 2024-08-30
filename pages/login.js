@@ -1,25 +1,65 @@
-import Login from "@/components/login";
-import Image from "next/image";
-import React from "react";
+import Head from 'next/head';
+import React, { useState } from 'react';
+const Login = () => {
+  const [checked, setChecked] = useState(false);
 
-const Page = () => {
+  const toggleChecked = () => {
+    setChecked(!checked);
+  };
   return (
-    <div className="flex">
-      <div className="bg-beige w-full h-screen flex justify-center items-center ">
-        <Login />
-      </div>
-      <div className="bg-blue-grey w-full h-screen flex justify-center items-center">
-        <div className="flex justify-center items-center h-full">
-          <Image
-            src="/images/character.png"
-            alt="Character Image"
-            width={500}
-            height={500}
+    <div className="flex justify-center items-center h-screen font-caveat">
+      <Head>
+        <title>Login Page</title>
+      </Head>
+      <div className="flex grid-cols-2 w-screen">
+        <div className="flex w-full">dssdfsf</div>
+        <div className="flex w-full flex-col justify-center items-center">
+          <img
+            src="/image/login.png"
+            alt="Description of the image"
+            className="mb-5 w-56 h-auto"
           />
+
+          <div className="bg-white p-5 w-80 flex justify-center">
+            <form className="flex flex-col justify-center">
+              <input
+                type="text"
+                placeholder="Username"
+                className="border-6 border-white p-2 mb-3 text-lg rounded-md bg-white bg-cover"
+                style={{ backgroundImage: "url('/image/input.png')" }}
+              />
+              <input
+                type="password"
+                placeholder="Password"
+                className="border-6 border-white p-2 mb-3 text-lg rounded-md bg-white bg-cover"
+                style={{ backgroundImage: "url('/image/input.png')" }}
+              />
+              <button
+                type="button"
+                onClick={toggleChecked}
+                className="appearance-none w-6 h-6 bg-cover"
+                style={{
+                  backgroundImage: checked
+                    ? "url('/image/checked.png')" // รูปที่แสดงเมื่อกดปุ่ม
+                    : "url('/image/check.png')", // รูปที่แสดงเมื่อยังไม่กดปุ่ม
+                  backgroundSize: 'contain',
+                  backgroundPosition: 'center',
+                  backgroundRepeat: 'no-repeat',
+                  border: 'none',
+                  outline: 'none',
+                }}
+              />
+              <button
+                type="submit"
+                className="border-2 border-black bg-transparent p-2 text-lg rounded-md hover:bg-gray-200"
+              >
+                Login
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </div>
   );
 };
-
-export default Page;
+export default Login;
