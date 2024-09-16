@@ -38,20 +38,19 @@ export default async function handler(req, res) {
       }
 
       // หากเข้าสู่ระบบสำเร็จ
-      res
-        .status(200)
-        .json({
-          message: 'เข้าสู่ระบบสำเร็จ',
-          user: { id: user.id, username: user.username, email: user.email },
-        });
+      return res.status(200).json({
+        ok: true, // เพิ่มค่า ok: true เพื่อใช้ในการตรวจสอบฝั่งไคลเอนต์
+        message: 'เข้าสู่ระบบสำเร็จ',
+        user: { id: user.id, username: user.username, email: user.email },
+      });
     } catch (error) {
       // จัดการข้อผิดพลาด
       console.error('Error during login:', error);
-      res.status(500).json({ error: 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ' });
+      return res.status(500).json({ error: 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ' });
     }
   } else {
     // หาก method ไม่ใช่ POST
     res.setHeader('Allow', ['POST']);
-    res.status(405).end(`Method ${req.method} Not Allowed`);
+    return res.status(405).end(`Method ${req.method} Not Allowed`);
   }
 }

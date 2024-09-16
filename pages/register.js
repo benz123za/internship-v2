@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import Register from '../components/register';
+import Register from './components/register';
 
 const Page = () => {
   // สร้าง State สำหรับเก็บข้อมูลจากฟอร์ม

@@ -1,17 +1,24 @@
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 import React, { useState } from 'react';
 
 const Login = () => {
   const [checked, setChecked] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const router = useRouter();
 
   // ฟังก์ชันสำหรับเรียก API Login
   const handleLogin = async (e) => {
     e.preventDefault(); // ป้องกันการรีเฟรชหน้า
 
+    // ตรวจสอบว่ามีการกรอกชื่อผู้ใช้และรหัสผ่านหรือไม่
+    if (!username || !password) {
+      alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
+      return;
+    }
+
     try {
-      
       const response = await fetch('/api/login', {
         method: 'POST',
         headers: {
@@ -25,8 +32,8 @@ const Login = () => {
       if (response.ok) {
         // หากเข้าสู่ระบบสำเร็จ
         console.log('เข้าสู่ระบบสำเร็จ:', result);
-        alert('Login successful!');
-        // คุณสามารถเพิ่มการนำทางไปยังหน้าอื่นหลังจากเข้าสู่ระบบสำเร็จได้ที่นี่
+        localStorage.setItem('user', JSON.stringify(result.user));
+        router.push('./home');
       } else {
         // หากเข้าสู่ระบบไม่สำเร็จ
         console.error('Error:', result.error);
@@ -83,8 +90,8 @@ const Login = () => {
                 className="appearance-none w-6 h-6 bg-cover"
                 style={{
                   backgroundImage: checked
-                    ? "url('/image/checked.png')" // รูปที่แสดงเมื่อกดปุ่ม
-                    : "url('/image/check.png')", // รูปที่แสดงเมื่อยังไม่กดปุ่ม
+                    ? "url('/image/checked.png')"
+                    : "url('/image/check.png')",
                   backgroundSize: 'contain',
                   backgroundPosition: 'center',
                   backgroundRepeat: 'no-repeat',
