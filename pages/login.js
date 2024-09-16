@@ -1,11 +1,47 @@
 import Head from 'next/head';
 import React, { useState } from 'react';
+
 const Login = () => {
   const [checked, setChecked] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+
+  // ฟังก์ชันสำหรับเรียก API Login
+  const handleLogin = async (e) => {
+    e.preventDefault(); // ป้องกันการรีเฟรชหน้า
+
+    try {
+      
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        // หากเข้าสู่ระบบสำเร็จ
+        console.log('เข้าสู่ระบบสำเร็จ:', result);
+        alert('Login successful!');
+        // คุณสามารถเพิ่มการนำทางไปยังหน้าอื่นหลังจากเข้าสู่ระบบสำเร็จได้ที่นี่
+      } else {
+        // หากเข้าสู่ระบบไม่สำเร็จ
+        console.error('Error:', result.error);
+        alert(`Login failed: ${result.error}`);
+      }
+    } catch (error) {
+      console.error('Error during login:', error);
+      alert('An error occurred during login.');
+    }
+  };
 
   const toggleChecked = () => {
     setChecked(!checked);
   };
+
   return (
     <div className="flex justify-center items-center h-screen font-caveat">
       <Head>
@@ -21,18 +57,25 @@ const Login = () => {
           />
 
           <div className="bg-white p-5 w-80 flex justify-center">
-            <form className="flex flex-col justify-center">
+            <form
+              className="flex flex-col justify-center"
+              onSubmit={handleLogin}
+            >
               <input
                 type="text"
                 placeholder="Username"
                 className="border-6 border-white p-2 mb-3 text-lg rounded-md bg-white bg-cover"
                 style={{ backgroundImage: "url('/image/input.png')" }}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
               />
               <input
                 type="password"
                 placeholder="Password"
                 className="border-6 border-white p-2 mb-3 text-lg rounded-md bg-white bg-cover"
                 style={{ backgroundImage: "url('/image/input.png')" }}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
               <button
                 type="button"
@@ -62,4 +105,5 @@ const Login = () => {
     </div>
   );
 };
+
 export default Login;
