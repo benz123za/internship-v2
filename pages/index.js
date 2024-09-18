@@ -4,14 +4,15 @@ import Carousel from './components/carousel';
 import { HiArrowNarrowRight } from 'react-icons/hi';
 import { useEffect, useState } from 'react';
 import ProfileToggle from './components/profileToggle';
+import Cookies from 'js-cookie';
 const Home = () => {
   const [user, setUser] = useState(null);
   const router = useRouter();
   useEffect(() => {
-    // ดึงข้อมูลผู้ใช้จาก localStorage เมื่อคอมโพเนนต์ถูกสร้างขึ้น
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลใน localStorage
+    // ดึงข้อมูลผู้ใช้จาก cookie เมื่อคอมโพเนนต์ถูกสร้างขึ้น
+    const userCookie = Cookies.get('user');
+    if (userCookie) {
+      setUser(JSON.parse(userCookie)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลใน cookie
     }
   }, []);
   console.log(user?.username);
@@ -26,7 +27,7 @@ const Home = () => {
           >
             ARTBANBAN
           </button>
-          {user?.username ? (
+          {user ? (
             <div className="mx-">
               <ProfileToggle />
             </div> // แสดง div เปล่า ถ้าไม่มีค่า user.username

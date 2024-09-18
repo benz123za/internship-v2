@@ -1,4 +1,5 @@
 // components/ProfileToggle.js
+import Cookies from 'js-cookie';
 import React, { useState, useEffect, useRef } from 'react';
 
 const ProfileToggle = () => {
@@ -12,9 +13,9 @@ const ProfileToggle = () => {
   };
   useEffect(() => {
     // ดึงข้อมูลผู้ใช้จาก localStorage เมื่อคอมโพเนนต์ถูกสร้างขึ้น
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลใน localStorage
+    const cookieUser = Cookies.get('user');
+    if (cookieUser) {
+      setUser(JSON.parse(cookieUser)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลใน localStorage
     }
   }, []);
   // ฟังก์ชันเพื่อปิด nav เมื่อคลิกนอก nav
@@ -39,21 +40,20 @@ const ProfileToggle = () => {
   // ฟังก์ชัน logout
   const handleLogout = () => {
     console.log('Logout action');
-    localStorage.setItem('user', JSON.stringify(null));
-    setIsOpen(false);
-    window.location.reload();
+    Cookies.remove('user'); // ลบ cookie ของผู้ใช้
+    setIsOpen(false); // ปิดเมนูหรือตัวแสดงผลอื่น ๆ ที่เปิดอยู่
+    window.location.reload(); // รีเฟรชหน้า
   };
-
   return (
     <div>
       {/* ปุ่มสำหรับเปิดแถบ nav */}
       <button onClick={handleToggle} className="cursor-pointer">
-        <div className='flex'>
+        <div className="flex">
           <img
             className="rounded-full w-10 h-10"
             src="https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
           />
-          <div className='ml-3 mr-5 flex items-center'>{user?.username}</div>
+          <div className="ml-3 mr-5 flex items-center">{user?.username}</div>
         </div>
       </button>
 

@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import React, { useState } from 'react';
+import Cookies from 'js-cookie'; // นำเข้า js-cookie
 
 const Login = () => {
   const [checked, setChecked] = useState(false);
@@ -32,7 +33,7 @@ const Login = () => {
       if (response.ok) {
         // หากเข้าสู่ระบบสำเร็จ
         console.log('เข้าสู่ระบบสำเร็จ:', result);
-        localStorage.setItem('user', JSON.stringify(result.user));
+        Cookies.set('user', JSON.stringify(result.user), { expires: 30 }); // เก็บข้อมูลใน cookie
         router.push('./');
       } else {
         // หากเข้าสู่ระบบไม่สำเร็จ

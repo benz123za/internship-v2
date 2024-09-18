@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import ProfileToggle from './components/profileToggle';
 import { HiPlus } from 'react-icons/hi';
+import Cookies from 'js-cookie';
 
 const Home = () => {
   const router = useRouter();
@@ -10,9 +11,10 @@ const Home = () => {
   const [images, setImages] = useState([]);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
+    // ดึงข้อมูลผู้ใช้จาก localStorage เมื่อคอมโพเนนต์ถูกสร้างขึ้น
+    const cookieUser = Cookies.get('user');
+    if (cookieUser) {
+      setUser(JSON.parse(cookieUser)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลใน localStorage
     }
 
     const mockImages = [
@@ -36,8 +38,18 @@ const Home = () => {
         url: 'https://kitcat.com.sg/wp-content/uploads/2020/07/Kit-Cat.png',
         alt: 'Image 5',
       },
-      { url: 'https://www.shutterstock.com/image-photo/cute-cat-standing-full-body-600nw-2479898847.jpg', alt: 'Image 6' },
-      { url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaaKZjTC4W1tC685hEZQ8J8VTgLOwAqI-AzA&s', alt: 'Image 7' },
+      {
+        url: 'https://www.shutterstock.com/image-photo/cute-cat-standing-full-body-600nw-2479898847.jpg',
+        alt: 'Image 6',
+      },
+      {
+        url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaaKZjTC4W1tC685hEZQ8J8VTgLOwAqI-AzA&s',
+        alt: 'Image 7',
+      },
+      {
+        url: 'https://m.media-amazon.com/images/I/619+s5S+FfS._AC_UF1000,1000_QL80_.jpg',
+        alt: 'Image 8',
+      },
     ];
 
     setImages(mockImages);
@@ -60,7 +72,11 @@ const Home = () => {
         {user?.username ? (
           <div className="flex">
             <button className="bg-white w-10 h-10 rounded-full mr-3 items-center justify-center flex">
-              <HiPlus color="black" size={200} />
+              <HiPlus
+                color="black"
+                size={200}
+                onClick={() => router.push('./post')}
+              />
             </button>
             <ProfileToggle />
           </div>
