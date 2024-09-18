@@ -33,7 +33,7 @@ const Login = () => {
         // หากเข้าสู่ระบบสำเร็จ
         console.log('เข้าสู่ระบบสำเร็จ:', result);
         localStorage.setItem('user', JSON.stringify(result.user));
-        router.push('./home');
+        router.push('./');
       } else {
         // หากเข้าสู่ระบบไม่สำเร็จ
         console.error('Error:', result.error);

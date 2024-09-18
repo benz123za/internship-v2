@@ -1,37 +1,109 @@
+import { Button } from 'flowbite-react';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import ProfileToggle from './components/profileToggle';
+import { HiPlus } from 'react-icons/hi';
 
 const Home = () => {
   const router = useRouter();
   const [user, setUser] = useState(null);
-  const data = [
-    {
-      title:
-        'Sony WH-1000XM5 Wireless Buy in installments with Flowbite Wallet',
-      detail:
-        'This generation has some improvements, including a longer continuous battery life.',
-      image:
-        'https://cdn.discordapp.com/attachments/1247770579335909418/1258340373692944477/Image.png',
-    },
-    // เพิ่มข้อมูลอื่น ๆ ตามที่ต้องการ
-  ];
+  const [images, setImages] = useState([]);
 
   useEffect(() => {
-    // ดึงข้อมูลผู้ใช้จาก localStorage เมื่อคอมโพเนนต์ถูกสร้างขึ้น
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
-      setUser(JSON.parse(storedUser)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลใน localStorage
+      setUser(JSON.parse(storedUser));
     }
+
+    const mockImages = [
+      {
+        url: 'https://www.wfla.com/wp-content/uploads/sites/71/2023/05/GettyImages-1389862392.jpg?w=2560&h=1440&crop=1',
+        alt: 'Image 1',
+      },
+      {
+        url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrsYHpcAh6FtKRXUrmF8zwvMMeaYHwjj2Ceg&s',
+        alt: 'Image 2',
+      },
+      {
+        url: 'https://www.aspca.org/sites/default/files/cat-care_general-cat-care_body1-left.jpg',
+        alt: 'Image 3',
+      },
+      {
+        url: 'https://i.natgeofe.com/n/4cebbf38-5df4-4ed0-864a-4ebeb64d33a4/NationalGeographic_1468962_3x4.jpg',
+        alt: 'Image 4',
+      },
+      {
+        url: 'https://kitcat.com.sg/wp-content/uploads/2020/07/Kit-Cat.png',
+        alt: 'Image 5',
+      },
+      { url: 'https://www.shutterstock.com/image-photo/cute-cat-standing-full-body-600nw-2479898847.jpg', alt: 'Image 6' },
+      { url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaaKZjTC4W1tC685hEZQ8J8VTgLOwAqI-AzA&s', alt: 'Image 7' },
+    ];
+
+    setImages(mockImages);
   }, []);
-  console.log(user);
-  const handleClick = () => {
-    router.push('/test2');
+
+  const handleImageClick = (imageUrl) => {
+    // ตัวอย่าง: นำทางไปที่หน้าอื่นที่มี URL ของรูปภาพ
   };
 
   return (
     <div>
-      <h1>Home Page</h1>
-      <button onClick={handleClick}>Go to Test2 Page</button>
+      <div className="bg-black text-white flex justify-between items-center p-4">
+        <button
+          onClick={() => router.push('./')}
+          className="mx-5 text-5xl font-bold"
+          style={{ fontFamily: "'Indie Flower', cursive" }}
+        >
+          ARTBANBAN
+        </button>
+        {user?.username ? (
+          <div className="flex">
+            <button className="bg-white w-10 h-10 rounded-full mr-3 items-center justify-center flex">
+              <HiPlus color="black" size={200} />
+            </button>
+            <ProfileToggle />
+          </div>
+        ) : (
+          <div className="flex gap-3 mx-4">
+            <div>
+              <Button onClick={() => router.push('./login')}>Login</Button>
+            </div>
+            <div>
+              <Button onClick={() => router.push('./register')}>
+                Register
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="p-20">
+        {/* ส่วนแสดงรูปภาพแบบ Masonry */}
+        <div
+          className="masonry-grid"
+          style={{ columnCount: 3, columnGap: '16px' }}
+        >
+          {images.map((image, index) => (
+            <div
+              key={index}
+              className="masonry-item"
+              style={{ breakInside: 'avoid' }}
+            >
+              <button
+                onClick={() => handleImageClick(image.url)}
+                className="w-full"
+                style={{ background: 'none', border: 'none', padding: 0 }}
+              >
+                <img
+                  src={image.url}
+                  alt={image.alt}
+                  className="w-full h-auto object-cover rounded-md mb-4 bg-black"
+                />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };

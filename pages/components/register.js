@@ -115,13 +115,13 @@ const Register = ({ onRegister }) => {
             />
             <label
               htmlFor="terms"
-              className="ml-3 text-sm font-light text-gray-500 dark:text-gray-300"
+              className="ml-3 text-sm font-light text-gray-500 dark:text-gray-300 items-start"
             >
               โดยการลงทะเบียน
               คุณยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัวของเว็บไซต์
             </label>
           </div>
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full h-10 text-black items-center">
             สมัครใช้งาน
           </Button>
         </form>
