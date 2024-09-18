@@ -8,6 +8,6 @@ export function middleware(req) {
   if (!user && pathname.startsWith('/post')) {
     return NextResponse.redirect(new URL('/', req.url));
   }
- 
+
   return NextResponse.next();
 }

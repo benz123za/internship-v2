@@ -4,12 +4,23 @@ import { useEffect, useState } from 'react';
 import ProfileToggle from './components/profileToggle';
 import { HiPlus } from 'react-icons/hi';
 import Cookies from 'js-cookie';
+import LoginModal from './components/loginModal';
 
 const Home = () => {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [images, setImages] = useState([]);
-
+  const [openModal, setOpenModal] = useState(false);
+  const toggleModal = () => {
+    setOpenModal(!openModal);
+  };
+  const handlePost = () => {
+    if (!user) {
+      setOpenModal(true);
+    } else {
+      router.push('./post');
+    }
+  };
   useEffect(() => {
     // ดึงข้อมูลผู้ใช้จาก localStorage เมื่อคอมโพเนนต์ถูกสร้างขึ้น
     const cookieUser = Cookies.get('user');
@@ -23,7 +34,7 @@ const Home = () => {
         alt: 'Image 1',
       },
       {
-        url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrsYHpcAh6FtKRXUrmF8zwvMMeaYHwjj2Ceg&s',
+        url: 'https://www.rover.com/blog/wp-content/uploads/cat-breathing-fast-orange-kitten-960x540.jpg',
         alt: 'Image 2',
       },
       {
@@ -72,16 +83,15 @@ const Home = () => {
         {user?.username ? (
           <div className="flex">
             <button className="bg-white w-10 h-10 rounded-full mr-3 items-center justify-center flex">
-              <HiPlus
-                color="black"
-                size={200}
-                onClick={() => router.push('./post')}
-              />
+              <HiPlus color="black" size={200} onClick={handlePost} />
             </button>
             <ProfileToggle />
           </div>
         ) : (
           <div className="flex gap-3 mx-4">
+            <button className="bg-white w-10 h-10 rounded-full mr-3 items-center justify-center flex">
+              <HiPlus color="black" size={200} onClick={handlePost} />
+            </button>
             <div>
               <Button onClick={() => router.push('./login')}>Login</Button>
             </div>
@@ -113,13 +123,17 @@ const Home = () => {
                 <img
                   src={image.url}
                   alt={image.alt}
-                  className="w-full h-auto object-cover rounded-md mb-4 bg-black"
+                  className="w-full h-auto object-cover rounded-md mb-4 bg-[#f0f0f0]"
                 />
               </button>
             </div>
           ))}
         </div>
       </div>
+      <LoginModal
+        isOpen={openModal}
+        onClose={toggleModal} // ส่งฟังก์ชันปิด modal
+      />
     </div>
   );
 };

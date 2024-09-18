@@ -71,7 +71,7 @@ const Home = () => {
                   />
                 </div>
                 <div
-                  className="text-black ml-3 flex justify-end items-center w-52 text-2xl"
+                  className="text-black ml-5 flex justify-end items-center w-52 text-2xl"
                   style={{ fontFamily: "'Indie Flower', cursive" }}
                 >
                   Be brave enough to show your art. It's a piece of your soul
