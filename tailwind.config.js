@@ -17,5 +17,8 @@ module.exports = {
       },
     },
   },
-  plugins: [require('flowbite/plugin')],
+  plugins: [
+    require('flowbite/plugin'), // ปลั๊กอินสำหรับ Flowbite
+    require('tailwind-scrollbar-hide'), // ปลั๊กอินสำหรับซ่อน scrollbar
+  ],
 };

@@ -67,7 +67,7 @@ const ProfileToggle = () => {
         <div className="p-4">
           <button
             onClick={handleToggle}
-            className="px-4 py-2 mb-4 cursor-pointer bg-red-500 text-white rounded-md"
+            className="px-4 py-2 mb-4 cursor-pointer bg-black text-white rounded-md"
           >
             Close
           </button>

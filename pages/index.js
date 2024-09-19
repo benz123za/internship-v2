@@ -9,10 +9,14 @@ const Home = () => {
   const [user, setUser] = useState(null);
   const router = useRouter();
   useEffect(() => {
-    // ดึงข้อมูลผู้ใช้จาก cookie เมื่อคอมโพเนนต์ถูกสร้างขึ้น
     const userCookie = Cookies.get('user');
+
     if (userCookie) {
-      setUser(JSON.parse(userCookie)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลใน cookie
+      try {
+        setUser(JSON.parse(userCookie)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลใน cookie
+      } catch (error) {
+        console.error('Error parsing user cookie:', error);
+      }
     }
   }, []);
   console.log(user?.username);

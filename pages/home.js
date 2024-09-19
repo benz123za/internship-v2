@@ -5,15 +5,20 @@ import ProfileToggle from './components/profileToggle';
 import { HiPlus } from 'react-icons/hi';
 import Cookies from 'js-cookie';
 import LoginModal from './components/loginModal';
+import CommentModal from './components/commentModal';
 
 const Home = () => {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [images, setImages] = useState([]);
   const [openModal, setOpenModal] = useState(false);
+  const [openModalComment, setOpenModalComment] = useState(false);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(null); // สถานะสำหรับเก็บ index ของรูปที่ถูกคลิก
+
   const toggleModal = () => {
     setOpenModal(!openModal);
   };
+
   const handlePost = () => {
     if (!user) {
       setOpenModal(true);
@@ -21,53 +26,54 @@ const Home = () => {
       router.push('./post');
     }
   };
+
+  const toggleModalComment = () => {
+    setOpenModalComment(!openModalComment);
+  };
+
   useEffect(() => {
-    // ดึงข้อมูลผู้ใช้จาก localStorage เมื่อคอมโพเนนต์ถูกสร้างขึ้น
-    const cookieUser = Cookies.get('user');
-    if (cookieUser) {
-      setUser(JSON.parse(cookieUser)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลใน localStorage
-    }
+    // สร้างฟังก์ชัน async แยกออกมา
+    const fetchData = async () => {
+      // ดึงข้อมูลผู้ใช้จากคุกกี้
+      const cookieUser = Cookies.get('user');
+      if (cookieUser) {
+        try {
+          setUser(JSON.parse(cookieUser)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลในคุกกี้
+        } catch (error) {
+          console.error('Error parsing user cookie:', error);
+        }
+      }
 
-    const mockImages = [
-      {
-        url: 'https://www.wfla.com/wp-content/uploads/sites/71/2023/05/GettyImages-1389862392.jpg?w=2560&h=1440&crop=1',
-        alt: 'Image 1',
-      },
-      {
-        url: 'https://www.rover.com/blog/wp-content/uploads/cat-breathing-fast-orange-kitten-960x540.jpg',
-        alt: 'Image 2',
-      },
-      {
-        url: 'https://www.aspca.org/sites/default/files/cat-care_general-cat-care_body1-left.jpg',
-        alt: 'Image 3',
-      },
-      {
-        url: 'https://i.natgeofe.com/n/4cebbf38-5df4-4ed0-864a-4ebeb64d33a4/NationalGeographic_1468962_3x4.jpg',
-        alt: 'Image 4',
-      },
-      {
-        url: 'https://kitcat.com.sg/wp-content/uploads/2020/07/Kit-Cat.png',
-        alt: 'Image 5',
-      },
-      {
-        url: 'https://www.shutterstock.com/image-photo/cute-cat-standing-full-body-600nw-2479898847.jpg',
-        alt: 'Image 6',
-      },
-      {
-        url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaaKZjTC4W1tC685hEZQ8J8VTgLOwAqI-AzA&s',
-        alt: 'Image 7',
-      },
-      {
-        url: 'https://m.media-amazon.com/images/I/619+s5S+FfS._AC_UF1000,1000_QL80_.jpg',
-        alt: 'Image 8',
-      },
-    ];
+      // ดึงข้อมูลจาก API getPost
+      try {
+        const response = await fetch('/api/getPost', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        });
 
-    setImages(mockImages);
+        const result = await response.json();
+
+        if (response.ok) {
+          // ดึงข้อมูลสำเร็จ นำข้อมูลมาเก็บใน state
+          setImages(result.data); // สมมติว่าข้อมูลที่ได้เป็น array ของรูปภาพ
+        } else {
+          console.error('Error:', result.error);
+        }
+      } catch (error) {
+        console.error('Error fetching posts:', error);
+        alert('An error occurred while fetching posts.');
+      }
+    };
+
+    // เรียกใช้งานฟังก์ชัน fetchData
+    fetchData();
   }, []);
 
-  const handleImageClick = (imageUrl) => {
-    // ตัวอย่าง: นำทางไปที่หน้าอื่นที่มี URL ของรูปภาพ
+  const handleImageClick = (index) => {
+    setSelectedImageIndex(index); // ตั้งค่า index ของรูปที่ถูกคลิก
+    setOpenModalComment(true);
   };
 
   return (
@@ -116,12 +122,12 @@ const Home = () => {
               style={{ breakInside: 'avoid' }}
             >
               <button
-                onClick={() => handleImageClick(image.url)}
+                onClick={() => handleImageClick(index)} // ส่ง index ของรูปไปที่ handleImageClick
                 className="w-full"
                 style={{ background: 'none', border: 'none', padding: 0 }}
               >
                 <img
-                  src={image.url}
+                  src={image?.image_url}
                   alt={image.alt}
                   className="w-full h-auto object-cover rounded-md mb-4 bg-[#f0f0f0]"
                 />
@@ -130,9 +136,12 @@ const Home = () => {
           ))}
         </div>
       </div>
-      <LoginModal
-        isOpen={openModal}
-        onClose={toggleModal} // ส่งฟังก์ชันปิด modal
+      <LoginModal isOpen={openModal} onClose={toggleModal} />
+      <CommentModal
+        isOpen={openModalComment}
+        onClose={toggleModalComment}
+        image={images[selectedImageIndex]} // ส่งข้อมูลของรูปที่ถูกเลือกไปยัง CommentModal
+        user={user}
       />
     </div>
   );

@@ -95,6 +95,7 @@ const Post = () => {
         if (postResponse.ok) {
           const postData = await postResponse.json();
           console.log('Post Success:', postData);
+          router.push('./home')
         } else {
           console.error('Error posting data');
           setErrorMessage('เกิดข้อผิดพลาดในการโพสต์ข้อมูล');
