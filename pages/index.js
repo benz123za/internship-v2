@@ -19,7 +19,7 @@ const Home = () => {
       }
     }
   }, []);
-  console.log(user?.username);
+  console.log(user);
   return (
     <>
       <div className="h-100dvh">

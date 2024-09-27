@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-
+import { IoPaperPlaneSharp } from "react-icons/io5";
 const CommentModal = ({ isOpen, onClose, image, user }) => {
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState('');
+
   // ฟังก์ชันดึงข้อมูลคอมเมนต์
   const fetchComments = async () => {
     try {
@@ -26,7 +27,23 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
       console.error('Error fetching comments:', error);
     }
   };
-  console.log(comments);
+
+  // ฟังก์ชันคำนวณเวลาที่ผ่านไป
+  const getTimeDifference = (postDate) => {
+    const postDateTime = new Date(postDate);
+    const currentDateTime = new Date();
+    const timeDiff = currentDateTime - postDateTime;
+
+    const minutes = Math.floor(timeDiff / (1000 * 60));
+    const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+    const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+
+    if (days > 0) return `${days} d`;
+    if (hours > 0) return `${hours} h`;
+    if (minutes > 0) return `${minutes} m`;
+    return 'Just now';
+  };
+
   // เรียกใช้ API ดึงข้อมูลคอมเมนต์เมื่อเปิด Modal
   useEffect(() => {
     if (isOpen) {
@@ -41,25 +58,22 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
   const handleAddComment = async () => {
     if (newComment.trim() !== '') {
       try {
-        // เรียกใช้งาน API เพื่อเพิ่มคอมเมนต์
         const response = await fetch('/api/comment', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            post_id: image?.id, // ใช้ post_id จากข้อมูล image
-            username: user?.username || 'Anonymous', // คุณสามารถเปลี่ยนเป็นชื่อผู้ใช้ที่เก็บไว้ได้
+            post_id: image?.id, 
+            username: user?.username || 'Anonymous',
             comment_text: newComment,
           }),
         });
 
         if (response.ok) {
-          // หากการส่งคอมเมนต์สำเร็จ
           const result = await response.json();
           console.log('Comment added successfully:', result);
 
-          // อัปเดตคอมเมนต์ใน state
           setComments([
             ...comments,
             {
@@ -77,7 +91,7 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
     }
   };
 
-  if (!isOpen) return null; // ไม่แสดงผลถ้า isOpen เป็น false
+  if (!isOpen) return null;
 
   return (
     <>
@@ -92,14 +106,13 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
             </div>
             <div className="bg-black w-1/2 h-full flex flex-col rounded-r-lg">
               <div className="flex justify-between items-center text-sm text-white p-4">
-                <span>10 m</span>
+                <span>{getTimeDifference(image?.post_date)}</span> {/* แสดงเวลาที่ผ่านไป */}
                 <div className="flex space-x-2">
                   <button onClick={onClose} className="text-white">
                     ✕
                   </button>
                 </div>
               </div>
-              {/* รายการคอมเมนต์ */}
               <div className="flex-1 overflow-y-scroll p-4 scrollbar-hide">
                 {comments.map((comment, index) => (
                   <div key={index} className="flex items-center mb-4">
@@ -117,7 +130,6 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
                   </div>
                 ))}
               </div>
-              {/* กล่องอินพุตและปุ่ม */}
               <div className="flex items-center p-4">
                 <input
                   type="text"
@@ -130,7 +142,7 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
                   onClick={handleAddComment}
                   className="bg-white text-black rounded-full w-8 font-bold h-8 flex items-center justify-center"
                 >
-                  ➤
+                 <IoPaperPlaneSharp />
                 </button>
               </div>
             </div>

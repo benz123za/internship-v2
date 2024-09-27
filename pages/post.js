@@ -19,6 +19,7 @@ const Post = () => {
     const cookieUser = Cookies.get('user');
     if (cookieUser) {
       setUser(JSON.parse(cookieUser)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลใน localStorage
+      console.log(cookieUser)
     }
   }, []);
   const handleFileChange = (e) => {

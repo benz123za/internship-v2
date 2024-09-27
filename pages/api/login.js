@@ -1,4 +1,3 @@
-// pages/api/login.js
 import pool from '../../lib/db';
 import bcrypt from 'bcrypt';
 
@@ -12,7 +11,7 @@ export default async function handler(req, res) {
     }
 
     try {
-      // ค้นหาผู้ใช้ในฐานข้อมูลตามชื่อผู้ใช้ (หรือ email)
+      // ค้นหาผู้ใช้ในฐานข้อมูลตามชื่อผู้ใช้
       const [rows] = await pool.query(
         'SELECT * FROM users WHERE username = ?',
         [username]
@@ -41,7 +40,13 @@ export default async function handler(req, res) {
       return res.status(200).json({
         ok: true, // เพิ่มค่า ok: true เพื่อใช้ในการตรวจสอบฝั่งไคลเอนต์
         message: 'เข้าสู่ระบบสำเร็จ',
-        user: { id: user.id, username: user.username, email: user.email },
+        user: {
+          id: user.id,
+          username: user.username,
+          nickname: user.nickname, // เพิ่ม nickname
+          email: user.email,
+          profile_image: user.profile_image, // เพิ่ม profile_image
+        },
       });
     } catch (error) {
       // จัดการข้อผิดพลาด
