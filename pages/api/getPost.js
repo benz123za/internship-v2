@@ -1,5 +1,5 @@
-// pages/api/fetchData.js
-import pool from '../../lib/db';
+import { db } from '../../lib/db'; // Firestore instance
+import { collection, getDocs, query, orderBy } from 'firebase/firestore'; // Firestore methods
 
 export default async function handler(req, res) {
   // ตรวจสอบว่า method เป็น POST หรือไม่
@@ -9,14 +9,24 @@ export default async function handler(req, res) {
   }
 
   try {
-    // ดึงข้อมูลจากตาราง 'post'
-    const [rows] = await pool.query('SELECT * FROM posts');
+    // สร้าง query สำหรับดึงข้อมูลจากคอลเลกชัน 'posts' และเรียงลำดับตาม 'post_date' แบบ ascending
+    const postsRef = collection(db, 'posts');
+    const q = query(postsRef, orderBy('post_date', 'desc'));
+
+    // ดึงข้อมูลจาก Firestore
+    const querySnapshot = await getDocs(q);
+
+    // เก็บข้อมูลโพสต์ที่ได้จาก Firestore
+    const posts = querySnapshot.docs.map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    }));
 
     // ส่งข้อมูลกลับไปยัง client
     return res.status(200).json({
       ok: true,
       message: 'ดึงข้อมูลสำเร็จ',
-      data: rows, // ส่งข้อมูลที่ดึงมาได้กลับไป
+      data: posts, // ส่งข้อมูลโพสต์กลับไป
     });
   } catch (error) {
     // จัดการข้อผิดพลาด

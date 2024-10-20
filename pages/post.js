@@ -14,36 +14,35 @@ const Post = () => {
   const [uploadedImageUrl, setUploadedImageUrl] = useState('');
   const [user, setUser] = useState(null);
   const router = useRouter();
+
   useEffect(() => {
-    // ดึงข้อมูลผู้ใช้จาก localStorage เมื่อคอมโพเนนต์ถูกสร้างขึ้น
     const cookieUser = Cookies.get('user');
     if (cookieUser) {
-      setUser(JSON.parse(cookieUser)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลใน localStorage
-      console.log(cookieUser)
+      setUser(JSON.parse(cookieUser));
     }
   }, []);
+
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
     setFile(selectedFile);
-    // สร้าง URL ชั่วคราวสำหรับแสดงตัวอย่าง
     if (selectedFile) {
       const previewUrl = URL.createObjectURL(selectedFile);
-      setUploadedImageUrl(previewUrl); // ใช้เพื่อแสดงตัวอย่าง
+      setUploadedImageUrl(previewUrl);
     }
   };
- 
+
   const handleDrop = (e) => {
-    e.preventDefault(); // ป้องกันการรีเฟรชหน้า
+    e.preventDefault();
     const selectedFile = e.dataTransfer.files[0];
     if (selectedFile) {
       setFile(selectedFile);
       const previewUrl = URL.createObjectURL(selectedFile);
-      setUploadedImageUrl(previewUrl); // ใช้เพื่อแสดงตัวอย่าง
+      setUploadedImageUrl(previewUrl);
     }
   };
 
   const handleDragOver = (e) => {
-    e.preventDefault(); // ป้องกันการรีเฟรชหน้า
+    e.preventDefault();
   };
 
   const handleSubmit = async (event) => {
@@ -56,11 +55,7 @@ const Post = () => {
     }
 
     const formData = new FormData();
-    formData.append('image', file); // อัปโหลดไฟล์
-    formData.append('title', title);
-    formData.append('description', description);
-    formData.append('tags', tags);
-    formData.append('username', username);
+    formData.append('image', file);
 
     try {
       // อัปโหลดไฟล์ไปที่ API /api/upload
@@ -71,9 +66,10 @@ const Post = () => {
 
       if (uploadResponse.ok) {
         const responseData = await uploadResponse.json();
-        const imageUrl = responseData.filePath; // รับ URL ของรูปภาพจากการอัปโหลด
+        const imageUrl = responseData.filePath;
+
         console.log('Image uploaded successfully:', imageUrl);
-        setUploadedImageUrl(imageUrl); // เก็บ URL ของภาพที่อัปโหลด
+        setUploadedImageUrl(imageUrl);
 
         // ส่งข้อมูลโพสต์ไปที่ API /api/post
         const postResponse = await fetch('/api/post', {
@@ -85,18 +81,18 @@ const Post = () => {
             title,
             content: description,
             author: username,
-            category: 'Art',
+            category: 'Art', // กำหนด category ที่ต้องการ
             tags,
-            views: 0,
+            views: 0, // กำหนดค่าเริ่มต้นสำหรับ views
             status: 'published',
-            image_url: imageUrl,
+            image_url: imageUrl, // ส่ง URL ของรูปภาพที่อัปโหลดไปเก็บใน Firestore
           }),
         });
 
         if (postResponse.ok) {
           const postData = await postResponse.json();
-          console.log('Post Success:', postData);
-          router.push('./home')
+          console.log('Post created successfully:', postData);
+          router.push('/home'); // เปลี่ยนเส้นทางไปที่หน้าหลักหลังจากโพสต์สำเร็จ
         } else {
           console.error('Error posting data');
           setErrorMessage('เกิดข้อผิดพลาดในการโพสต์ข้อมูล');
@@ -106,7 +102,7 @@ const Post = () => {
         setErrorMessage('เกิดข้อผิดพลาดในการอัปโหลดภาพ');
       }
     } catch (error) {
-      console.error('Error uploading image', error);
+      console.error('Error during submission:', error);
       setErrorMessage('เกิดข้อผิดพลาดในการอัปโหลดภาพ');
     }
   };
@@ -124,7 +120,7 @@ const Post = () => {
         {user?.username ? (
           <div className="mx-">
             <ProfileToggle />
-          </div> // แสดง div เปล่า ถ้าไม่มีค่า user.username
+          </div>
         ) : (
           <div className="flex gap-3 mx-4">
             <div>

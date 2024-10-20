@@ -1,74 +1,112 @@
-import React, { useState, useEffect } from 'react';
-import Register from './components/register';
+import React, { useState } from 'react';
 
-const Page = () => {
-  // สร้าง State สำหรับเก็บข้อมูลจากฟอร์ม
-  const [formData, setFormData] = useState(null);
+const RegisterPage = () => {
+  // สร้าง state สำหรับเก็บข้อมูลฟอร์ม
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
-  // ฟังก์ชันสำหรับรับข้อมูลจาก Register Component
-  const handleRegister = (data) => {
-    setFormData(data); // เปลี่ยนค่า formData ใน State
-  };
+  const handleRegister = async (event) => {
+    event.preventDefault();
+    setErrorMessage(''); // Reset ข้อความ error ก่อนหน้า
+    setSuccessMessage(''); // Reset ข้อความ success ก่อนหน้า
 
-  // useEffect ทำงานเมื่อ formData มีการเปลี่ยนแปลง
-  useEffect(() => {
-    if (formData) {
-      console.log('ข้อมูลที่ได้รับจากฟอร์ม:', formData);
+    try {
+      // เรียก API register
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, email, password }),
+      });
 
-      // ตรวจสอบว่ามีข้อมูลที่จำเป็นครบหรือไม่
-      if (!formData.email || !formData.password || !formData.username) {
-        console.error('กรุณากรอกข้อมูลให้ครบถ้วน');
+      const data = await response.json();
+
+      if (!response.ok) {
+        // แสดงข้อความ error ถ้าเกิดข้อผิดพลาดจาก API
+        setErrorMessage(data.error || 'An error occurred during registration.');
         return;
       }
 
-      // เรียกใช้ API register
-      const registerUser = async () => {
-        try {
-          const response = await fetch('/api/register', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              email: formData.email,
-              password: formData.password,
-              username: formData.username,
-            }),
-          });
-
-          if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error || 'Failed to register user');
-          }
-
-          const result = await response.json();
-          console.log('ผลลัพธ์จาก API:', result);
-          // แสดงข้อความความสำเร็จหรือนำทางไปยังหน้าอื่นตามที่ต้องการ
-        } catch (error) {
-          console.error('เกิดข้อผิดพลาดในการลงทะเบียน:', error.message);
-        }
-      };
-
-      registerUser();
+      // ถ้าลงทะเบียนสำเร็จ
+      setSuccessMessage('Registration successful! You can now log in.');
+      setUsername('');
+      setEmail('');
+      setPassword('');
+    } catch (error) {
+      // จัดการข้อผิดพลาดที่เกิดจากการส่ง request ไม่สำเร็จ
+      setErrorMessage('Failed to connect to the server.');
+      console.error('Error during registration:', error);
     }
-  }, [formData]);
+  };
 
   return (
-    <div className="flex">
-      <div className="bg-beige w-full h-screen flex justify-center items-center">
-        <Register onRegister={handleRegister} />
-      </div>
-      <div className="bg-blue-grey w-full h-screen flex justify-center items-center">
-        <div className="flex justify-center items-center h-full">
-          <img
-            className="object-contain h-full"
-            src="https://cdn.discordapp.com/attachments/1224566958159040552/1250367366412501045/Editing_body_text-amico.png?ex=66865e5a&is=66850cda&hm=608d0e0364774bcb88ee27023a5b832dedc808815df451526b2ffe0de6ec65c4&"
-            alt="Amico"
+    <div className="flex justify-center items-center h-screen">
+      <form
+        onSubmit={handleRegister}
+        className="bg-white p-6 rounded-lg shadow-md"
+      >
+        <h2 className="text-2xl font-bold mb-4">Register</h2>
+
+        {errorMessage && <p className="text-red-500 mb-4">{errorMessage}</p>}
+        {successMessage && (
+          <p className="text-green-500 mb-4">{successMessage}</p>
+        )}
+
+        <div className="mb-4">
+          <label htmlFor="username" className="block text-sm font-bold mb-2">
+            Username:
+          </label>
+          <input
+            type="text"
+            id="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className="w-full p-2 border border-gray-300 rounded"
+            required
           />
         </div>
-      </div>
+
+        <div className="mb-4">
+          <label htmlFor="email" className="block text-sm font-bold mb-2">
+            Email:
+          </label>
+          <input
+            type="email"
+            id="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full p-2 border border-gray-300 rounded"
+            required
+          />
+        </div>
+
+        <div className="mb-4">
+          <label htmlFor="password" className="block text-sm font-bold mb-2">
+            Password:
+          </label>
+          <input
+            type="password"
+            id="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full p-2 border border-gray-300 rounded"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-600"
+        >
+          Register
+        </button>
+      </form>
     </div>
   );
 };
 
-export default Page;
+export default RegisterPage;

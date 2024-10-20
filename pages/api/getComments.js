@@ -1,4 +1,5 @@
-import pool from '../../lib/db';
+import { db } from '../../lib/db'; // นำเข้า Firestore instance
+import { collection, query, where, getDocs, orderBy } from 'firebase/firestore'; // Firestore methods
 
 export default async function handler(req, res) {
   if (req.method === 'POST') {
@@ -10,15 +11,27 @@ export default async function handler(req, res) {
     }
 
     try {
-      // คำสั่ง SQL เพื่อดึงคอมเมนต์ที่ตรงกับ post_id
-      const [comments] = await pool.query(
-        'SELECT * FROM comments WHERE post_id = ? ORDER BY timestamp DESC',
-        [post_id]
+      // สร้าง query สำหรับดึงคอมเมนต์ที่ตรงกับ post_id และเรียงลำดับตาม timestamp
+      const commentsRef = collection(db, 'comments');
+      const q = query(
+        commentsRef,
+        where('post_id', '==', post_id),
+        orderBy('timestamp', 'asc')
       );
 
+      // ดึงข้อมูลจาก Firestore
+      const querySnapshot = await getDocs(q);
+
+      // สร้าง array สำหรับเก็บคอมเมนต์
+      const comments = querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+
+      // ส่งข้อมูลคอมเมนต์กลับไป
       return res.status(200).json(comments);
     } catch (error) {
-      console.error('Database error:', error);
+      console.error('Error fetching comments:', error);
       return res.status(500).json({ error: 'Failed to fetch comments' });
     }
   } else {

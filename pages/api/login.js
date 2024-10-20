@@ -1,4 +1,5 @@
-import pool from '../../lib/db';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import db from '../../lib/db'; 
 import bcrypt from 'bcrypt';
 
 export default async function handler(req, res) {
@@ -11,46 +12,46 @@ export default async function handler(req, res) {
     }
 
     try {
-      // ค้นหาผู้ใช้ในฐานข้อมูลตามชื่อผู้ใช้
-      const [rows] = await pool.query(
-        'SELECT * FROM users WHERE username = ?',
-        [username]
+      // ค้นหาผู้ใช้ใน Firestore โดยใช้ username
+      const q = query(
+        collection(db, 'users'),
+        where('username', '==', username)
       );
+      const querySnapshot = await getDocs(q);
 
-      if (rows.length === 0) {
-        // หากไม่พบผู้ใช้
+      // ตรวจสอบว่ามีผู้ใช้หรือไม่
+      if (querySnapshot.empty) {
         return res
           .status(401)
           .json({ error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' });
       }
 
-      const user = rows[0];
+      // ดึงข้อมูลผู้ใช้
+      const userDoc = querySnapshot.docs[0];
+      const user = userDoc.data();
 
       // ตรวจสอบรหัสผ่านโดยใช้ bcrypt
-      const isMatch = await bcrypt.compare(password, user.password);
+      const passwordMatch = await bcrypt.compare(password, user.password);
 
-      if (!isMatch) {
-        // หากรหัสผ่านไม่ตรงกัน
+      if (!passwordMatch) {
         return res
           .status(401)
           .json({ error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' });
       }
 
-      // หากเข้าสู่ระบบสำเร็จ
+      // หากเข้าสู่ระบบสำเร็จ ส่งข้อมูลผู้ใช้กลับไป
       return res.status(200).json({
-        ok: true, // เพิ่มค่า ok: true เพื่อใช้ในการตรวจสอบฝั่งไคลเอนต์
+        ok: true,
         message: 'เข้าสู่ระบบสำเร็จ',
         user: {
-          id: user.id,
+          id: userDoc.id,
           username: user.username,
-          nickname: user.nickname, // เพิ่ม nickname
           email: user.email,
-          profile_image: user.profile_image, // เพิ่ม profile_image
+          profile_image: user.profile_image, // ใช้รูปภาพโปรไฟล์ถ้ามี
         },
       });
     } catch (error) {
-      // จัดการข้อผิดพลาด
-      console.error('Error during login:', error);
+      console.error('Error during login:', error.message);
       return res.status(500).json({ error: 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ' });
     }
   } else {

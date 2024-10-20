@@ -1,4 +1,5 @@
-import pool from '../../lib/db';
+import { db } from '../../lib/db'; // Import Firestore instance
+import { collection, addDoc, doc, getDoc } from 'firebase/firestore'; // Firestore methods
 
 export default async function handler(req, res) {
   if (req.method === 'POST') {
@@ -11,30 +12,31 @@ export default async function handler(req, res) {
     }
 
     try {
-      const connection = await pool.getConnection();
+      // ตรวจสอบว่า post_id มีอยู่ในคอลเลกชัน 'posts' หรือไม่
+      const postRef = doc(db, 'posts', post_id);
+      const postSnapshot = await getDoc(postRef);
 
-      // ตรวจสอบว่า post_id มีอยู่ในตาราง posts หรือไม่
-      const [posts] = await connection.query(
-        'SELECT id FROM posts WHERE id = ?',
-        [post_id]
-      );
-      if (posts.length === 0) {
-        await connection.release();
+      if (!postSnapshot.exists()) {
         return res
           .status(400)
           .json({ error: 'The specified post_id does not exist.' });
       }
 
-      // Insert comment into the 'comments' table
-      const [result] = await connection.query(
-        'INSERT INTO comments (post_id, username, comment_text, timestamp, likes) VALUES (?, ?, ?, NOW(), 0)',
-        [post_id, username || 'Anonymous', comment_text]
-      );
+      // บันทึกความคิดเห็นลงในคอลเลกชัน 'comments'
+      const docRef = await addDoc(collection(db, 'comments'), {
+        post_id,
+        username: username || 'Anonymous',
+        comment_text,
+        timestamp: new Date(), // เพิ่ม timestamp
+        likes: 0, // ค่าเริ่มต้นสำหรับ likes
+      });
 
-      await connection.release();
-      return res.status(201).json({ id: result.insertId });
+      // ส่งสถานะ 201 พร้อมกับ ID ของความคิดเห็นที่ถูกสร้าง
+      return res
+        .status(201)
+        .json({ id: docRef.id, message: 'Comment created successfully' });
     } catch (error) {
-      console.error('Database error:', error);
+      console.error('Error creating comment:', error);
       return res.status(500).json({ error: 'Failed to create comment' });
     }
   } else {
