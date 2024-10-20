@@ -77,7 +77,7 @@ const Home = () => {
   };
 
   return (
-    <div>
+    <div >
       <div className="bg-black text-white flex justify-between items-center p-4">
         <button
           onClick={() => router.push('./')}
