@@ -1,4 +1,4 @@
-import db from '../../lib/db'; // Import Firestore instance จาก lib/db
+import { db } from '../../lib/db';
 import bcrypt from 'bcrypt';
 import { collection, addDoc, query, where, getDocs } from 'firebase/firestore'; // Firebase Firestore methods
 
@@ -27,6 +27,12 @@ export default async function handler(req, res) {
     const emailExists = await checkIfEmailExists(email);
     if (emailExists) {
       return res.status(409).json({ error: 'Email already exists.' });
+    }
+
+    // ตรวจสอบว่ามีผู้ใช้งานที่มี username ซ้ำหรือไม่
+    const usernameExists = await checkIfUsernameExists(username);
+    if (usernameExists) {
+      return res.status(409).json({ error: 'Username already exists.' });
     }
 
     // เข้ารหัส (hash) รหัสผ่านก่อนบันทึกลงฐานข้อมูล
@@ -59,5 +65,17 @@ const checkIfEmailExists = async (email) => {
   } catch (error) {
     console.error('Error checking email:', error);
     throw new Error('Error checking email');
+  }
+};
+
+// ฟังก์ชันสำหรับตรวจสอบว่า username ซ้ำหรือไม่
+const checkIfUsernameExists = async (username) => {
+  try {
+    const q = query(collection(db, 'users'), where('username', '==', username));
+    const querySnapshot = await getDocs(q);
+    return !querySnapshot.empty; // คืนค่า true ถ้า username มีอยู่ในฐานข้อมูลแล้ว
+  } catch (error) {
+    console.error('Error checking username:', error);
+    throw new Error('Error checking username');
   }
 };

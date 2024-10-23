@@ -8,20 +8,24 @@ const Post = () => {
   const [file, setFile] = useState(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [tags, setTags] = useState('');
+  const [tags, setTags] = useState([]);
+  const [tagInput, setTagInput] = useState('');
   const [username, setUsername] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [uploadedImageUrl, setUploadedImageUrl] = useState('');
   const [user, setUser] = useState(null);
   const router = useRouter();
-
+  console.log(user);
   useEffect(() => {
     const cookieUser = Cookies.get('user');
     if (cookieUser) {
-      setUser(JSON.parse(cookieUser));
+      const parsedUser = JSON.parse(cookieUser); // ดึงข้อมูลจากคุกกี้
+      setUser(parsedUser); // ตั้งค่า user state
+      setUsername(parsedUser.username); // ตั้งค่า username หลังจากตั้งค่า user แล้ว
     }
-  }, []);
+  }, []); // ใส่ dependency array เป็น [] เพื่อให้ทำงานแค่ครั้งแรกเมื่อคอมโพเนนต์ mount
 
+  console.log(username);
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
     setFile(selectedFile);
@@ -45,6 +49,20 @@ const Post = () => {
     e.preventDefault();
   };
 
+  const handleTagInput = (e) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      if (tagInput.trim() && !tags.includes(tagInput.trim())) {
+        setTags([...tags, tagInput.trim()]);
+        setTagInput('');
+      }
+    }
+  };
+
+  const removeTag = (tagToRemove) => {
+    setTags(tags.filter((tag) => tag !== tagToRemove));
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setErrorMessage('');
@@ -58,7 +76,6 @@ const Post = () => {
     formData.append('image', file);
 
     try {
-      // อัปโหลดไฟล์ไปที่ API /api/upload
       const uploadResponse = await fetch('/api/upload', {
         method: 'POST',
         body: formData,
@@ -71,7 +88,6 @@ const Post = () => {
         console.log('Image uploaded successfully:', imageUrl);
         setUploadedImageUrl(imageUrl);
 
-        // ส่งข้อมูลโพสต์ไปที่ API /api/post
         const postResponse = await fetch('/api/post', {
           method: 'POST',
           headers: {
@@ -81,18 +97,18 @@ const Post = () => {
             title,
             content: description,
             author: username,
-            category: 'Art', // กำหนด category ที่ต้องการ
+            category: 'Art',
             tags,
-            views: 0, // กำหนดค่าเริ่มต้นสำหรับ views
+            views: 0,
             status: 'published',
-            image_url: imageUrl, // ส่ง URL ของรูปภาพที่อัปโหลดไปเก็บใน Firestore
+            image_url: imageUrl,
           }),
         });
 
         if (postResponse.ok) {
           const postData = await postResponse.json();
           console.log('Post created successfully:', postData);
-          router.push('/home'); // เปลี่ยนเส้นทางไปที่หน้าหลักหลังจากโพสต์สำเร็จ
+          router.push('/home');
         } else {
           console.error('Error posting data');
           setErrorMessage('เกิดข้อผิดพลาดในการโพสต์ข้อมูล');
@@ -108,8 +124,9 @@ const Post = () => {
   };
 
   return (
-    <div className="h-dvh">
-      <div className="bg-black text-white flex justify-between items-center p-4">
+    <div className="min-h-screen flex flex-col items-center">
+      {/* Header */}
+      <div className="bg-black text-white flex justify-between items-center p-4 w-full">
         <button
           onClick={() => router.push('./')}
           className="mx-5 text-5xl font-bold"
@@ -134,30 +151,32 @@ const Post = () => {
           </div>
         )}
       </div>
-      <div className="flex items-center p-4 mt-20">
-        {/* Left Side: File Upload */}
-        <div className="w-1/2 p-4 ">
+
+      {/* Main Form */}
+      <div className="flex flex-col md:flex-row items-start p-10 w-full max-w-5xl">
+        {/* Left: File Upload */}
+        <div className="w-full md:w-1/2 p-4">
           <div
-            className="flex items-center justify-center w-full"
+            className="flex items-center justify-center w-full border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
             onDragOver={handleDragOver}
             onDrop={handleDrop}
           >
             <label
               htmlFor="dropzone-file"
-              className="flex flex-col items-center justify-center min-w-full max-w-96 min-h-96 w-auto h-auto border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50  hover:bg-gray-100"
+              className="flex flex-col items-center justify-center w-full h-96"
             >
               {uploadedImageUrl ? (
                 <div className="flex flex-col items-center justify-center w-full h-full">
                   <img
                     src={uploadedImageUrl}
                     alt="Uploaded"
-                    className="h-1/2 w-1/2 object-cover p-4"
+                    className="h-full w-full object-cover"
                   />
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
                   <svg
-                    className="w-8 h-8 mb-4 text-gray-500 dark:text-gray-400"
+                    className="w-12 h-12 mb-4 text-gray-500 dark:text-gray-400"
                     aria-hidden="true"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
@@ -172,11 +191,12 @@ const Post = () => {
                     />
                   </svg>
                   <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-                    <span className="font-semibold">Click to upload</span> or
-                    drag and drop
+                    <span className="font-semibold">เลือกไฟล์</span>
+                    หรือลากแล้ววางที่นี่
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    SVG, PNG, JPG or GIF (MAX. 800x400px)
+                  <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+                    เราขอแนะนำให้ใช้ไฟล์คุณภาพสูงประเภท .jpg ที่มีขนาดไม่เกิน
+                    20MB หรือ .mp4 ที่มีขนาดไม่เกิน 200MB
                   </p>
                 </div>
               )}
@@ -190,8 +210,8 @@ const Post = () => {
           </div>
         </div>
 
-        {/* Right Side: Form */}
-        <div className="w-1/2 p-4">
+        {/* Right: Form Fields */}
+        <div className="w-full md:w-1/2 p-4">
           <form onSubmit={handleSubmit}>
             <div>
               <label>ชื่อผลงาน</label>
@@ -199,40 +219,57 @@ const Post = () => {
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full p-2 mt-2"
+                className="w-full p-2 mt-2 border border-gray-300 rounded"
+                placeholder="ใส่ชื่อ"
               />
             </div>
-            <div>
-              <label>คำอธิบายผลงาน</label>
+            <div className="mt-4">
+              <label>คำอธิบาย</label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full p-2 mt-2"
+                className="w-full p-2 mt-2 border border-gray-300 rounded"
+                placeholder="เพิ่มคำอธิบายโดยละเอียด"
               />
             </div>
-            <div>
-              <label>แท็คผลงาน</label>
+            <div className="mt-4">
+              <label>แท็คผลงาน (กด Enter เพื่อเพิ่มแท็ก)</label>
               <input
                 type="text"
-                value={tags}
-                onChange={(e) => setTags(e.target.value)}
-                className="w-full p-2 mt-2"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={handleTagInput}
+                className="w-full p-2 mt-2 border border-gray-300 rounded"
+                placeholder="ค้นหาแท็ก"
               />
+              <div className="mt-2">
+                {tags.map((tag, index) => (
+                  <span
+                    key={index}
+                    className="bg-gray-200 text-gray-700 px-2 py-1 rounded-full mr-2 mb-2 inline-flex items-center"
+                  >
+                    #{tag}
+                    <button
+                      type="button"
+                      onClick={() => removeTag(tag)}
+                      className="ml-2 text-red-500"
+                    >
+                      ✕
+                    </button>
+                  </span>
+                ))}
+              </div>
             </div>
-            <div>
-              <label>ชื่อผู้ใช้</label>
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="w-full p-2 mt-2"
-              />
-            </div>
+
             {errorMessage && (
-              <div className="text-red-500 mt-2">{errorMessage}</div>
+              <div className="text-red-500 mt-4">{errorMessage}</div>
             )}
-            <button type="submit" className="mt-4 p-2 bg-black text-white">
-              โพสต์ผลงาน
+
+            <button
+              type="submit"
+              className="mt-6 p-2 bg-black text-white w-full rounded"
+            >
+              เผยแพร่
             </button>
           </form>
         </div>
