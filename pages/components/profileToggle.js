@@ -105,7 +105,7 @@ const ProfileToggle = () => {
           </button>
           <button
             onClick={() => {
-              router.push('../myFavPosts');
+              router.push('../favorite-posts');
             }}
             className="px-4 py-2 text-black hover:bg-gray-100 w-full items-start flex"
           >

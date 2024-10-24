@@ -1,18 +1,19 @@
 import { useRouter } from 'next/router';
 import React, { useState, useEffect } from 'react';
-import { FaArrowUp } from "react-icons/fa";
+import { FaArrowUp } from 'react-icons/fa';
 import Cookies from 'js-cookie';
 import { FaBookmark } from 'react-icons/fa6';
 import { FaRegBookmark } from 'react-icons/fa';
+import { handleFollow } from '../../utils/api';
+
 const CommentModal = ({ isOpen, onClose, image, user }) => {
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState('');
-  const [isFollowing, setIsFollowing] = useState(false); // เพิ่มสถานะติดตาม
-  const [isFavorite, setIsFavorite] = useState(false); // เพิ่มสถานะ favorite
-  const [userProfile, setUserProfile] = useState(null); // เพิ่มสถานะสำหรับ userProfile
-  const router = useRouter(); // ใช้งาน router
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [userProfile, setUserProfile] = useState(null);
+  const router = useRouter();
 
-  // ฟังก์ชันดึงข้อมูลโปรไฟล์ผู้ใช้
   const fetchUserProfile = async (username) => {
     try {
       const response = await fetch('/api/getUserProfile', {
@@ -20,12 +21,12 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ username }), // ส่ง username ไปใน body ของ request
+        body: JSON.stringify({ username }),
       });
 
       if (response.ok) {
         const data = await response.json();
-        setUserProfile(data.data[0]); // ตั้งค่าโปรไฟล์ของผู้ใช้ที่ดึงมาได้
+        setUserProfile(data.data[0]);
       } else {
         console.error('Failed to fetch user profile');
       }
@@ -34,7 +35,6 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
     }
   };
 
-  // ฟังก์ชันดึงข้อมูลคอมเมนต์
   const fetchComments = async () => {
     try {
       const response = await fetch('/api/getComments', {
@@ -42,14 +42,12 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          post_id: image?.id, // ใช้ post_id จากข้อมูล image
-        }),
+        body: JSON.stringify({ post_id: image?.id }),
       });
 
       if (response.ok) {
         const data = await response.json();
-        setComments(data); // ตั้งค่าคอมเมนต์ที่ได้รับจาก API
+        setComments(data);
       } else {
         console.error('Failed to fetch comments');
       }
@@ -58,42 +56,37 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
     }
   };
 
-  // ฟังก์ชันคำนวณเวลาที่ผ่านไป
   const getTimeDifference = (post_date) => {
-    const postDateTime = new Date(post_date.seconds * 1000); // แปลง seconds เป็น milliseconds
+    const postDateTime = new Date(post_date.seconds * 1000);
     const currentDateTime = new Date();
-    const timeDiff = currentDateTime - postDateTime; // คำนวณส่วนต่างของเวลาเป็น milliseconds
+    const timeDiff = currentDateTime - postDateTime;
 
-    const minutes = Math.floor(timeDiff / (1000 * 60)); // คำนวณเป็นนาที
-    const hours = Math.floor(timeDiff / (1000 * 60 * 60)); // คำนวณเป็นชั่วโมง
-    const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24)); // คำนวณเป็นวัน
+    const minutes = Math.floor(timeDiff / (1000 * 60));
+    const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+    const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
 
-    if (days > 0) return `${days} d ago`; // ถ้าเวลาผ่านไปมากกว่า 1 วัน
-    if (hours > 0) return `${hours} h ago`; // ถ้าเวลาผ่านไปมากกว่า 1 ชั่วโมง
-    if (minutes > 0) return `${minutes} m ago`; // ถ้าเวลาผ่านไปมากกว่า 1 นาที
-    return 'Just now'; // ถ้าเวลาผ่านไปน้อยกว่า 1 นาที
+    if (days > 0) return `${days} d ago`;
+    if (hours > 0) return `${hours} h ago`;
+    if (minutes > 0) return `${minutes} m ago`;
+    return 'Just now';
   };
 
-  // เช็คว่าผู้ใช้กำลังติดตาม author หรือ favorite post นี้อยู่หรือไม่
   useEffect(() => {
     const checkIfFollowingAndFavorite = async () => {
       const cookieUser = Cookies.get('user');
       const parsedUser = cookieUser ? JSON.parse(cookieUser) : null;
 
       if (parsedUser?.username) {
-        // เรียกฟังก์ชัน fetchUserProfile เพื่อดึงข้อมูลโปรไฟล์ผู้ใช้
         await fetchUserProfile(parsedUser.username);
 
-        // ตรวจสอบว่าผู้ใช้กำลังติดตามผู้เขียนอยู่หรือไม่
         if (userProfile?.following?.includes(image?.author)) {
           setIsFollowing(true);
         } else {
           setIsFollowing(false);
         }
 
-        // ตรวจสอบว่าผู้ใช้ favorite post นี้หรือไม่
         if (userProfile?.favorites?.includes(image?.id)) {
-          setIsFavorite(true); // ตั้งค่า favorite เป็น true ถ้ามี postId นี้ใน favorites
+          setIsFavorite(true);
         } else {
           setIsFavorite(false);
         }
@@ -104,7 +97,7 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
       checkIfFollowingAndFavorite();
       fetchComments();
     }
-  }, [isOpen, image, userProfile]); // ดึงข้อมูลเมื่อ userProfile เปลี่ยนแปลง
+  }, [isOpen, image, userProfile]);
 
   const handleCommentChange = (e) => {
     setNewComment(e.target.value);
@@ -127,8 +120,6 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
 
         if (response.ok) {
           const result = await response.json();
-          console.log('Comment added successfully:', result);
-
           setComments([
             ...comments,
             {
@@ -146,10 +137,8 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
     }
   };
 
-  // ฟังก์ชันสำหรับกดติดตาม/เลิกติดตามผู้แต่ง
   const handleFollowClick = async () => {
     if (user && image?.author) {
-      // ตรวจสอบว่าผู้ใช้ไม่ใช่ผู้เขียนตัวเอง
       if (user.username === image.author) {
         alert('คุณไม่สามารถติดตามตัวเองได้');
         return;
@@ -157,12 +146,11 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
 
       const success = await handleFollow(user.username, image.author);
       if (success) {
-        setIsFollowing(!isFollowing); // สลับสถานะติดตาม
+        setIsFollowing(!isFollowing);
       }
     }
   };
 
-  // ฟังก์ชันสำหรับกด favorite
   const handleFavoriteClick = async () => {
     try {
       const response = await fetch('/api/toggleFavorite', {
@@ -171,16 +159,15 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          username: user?.username, // ส่ง username ของผู้ใช้งาน
-          postId: image?.id, // ส่ง postId ของโพสต์
+          username: user?.username,
+          postId: image?.id,
         }),
       });
 
-      const result = await response.json();
       if (response.ok) {
-        setIsFavorite(!isFavorite); // สลับสถานะ favorite
+        setIsFavorite(!isFavorite);
       } else {
-        console.error('Failed to toggle favorite:', result.error);
+        console.error('Failed to toggle favorite');
       }
     } catch (error) {
       console.error('Error:', error);
@@ -188,11 +175,7 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
   };
 
   const handleAuthorClick = () => {
-    // ส่งข้อมูล author ไปยังหน้า ../author ผ่าน query string
-    router.push({
-      pathname: '../author',
-      query: { author: image?.author }, // ส่ง author ผ่าน query
-    });
+    router.push({ pathname: '../author', query: { author: image?.author } });
   };
 
   if (!isOpen) return null;
@@ -200,12 +183,13 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
   return (
     <>
       <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-        <div className="bg-white min-w-2/3 h-3/4 flex rounded-lg">
+        <div className="bg-white min-w-[600px] h-3/4 flex rounded-lg">
           <div className="flex h-full w-full">
             <div className="bg-black w-1/2 h-full items-center flex justify-center ">
               <img
                 src={image?.image_url}
-                className="w-full h-auto max-h-full object-contain"
+                className="min-w-[300px] w-full h-auto max-h-full object-contain"
+                alt="Post Image" // เพิ่ม alt เพื่อการเข้าถึง
               />
             </div>
             <div className="bg-black w-1/2 h-full flex flex-col rounded-r-lg">
@@ -213,14 +197,13 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
                 <div className="flex items-center">
                   <div
                     className="ml-1 text-lg font-bold cursor-pointer"
-                    onClick={handleAuthorClick} // เมื่อคลิก จะส่งไปหน้า ../author พร้อมส่ง author ไปด้วย
+                    onClick={handleAuthorClick}
                   >
                     {image?.author}
                   </div>
                   <div className="ml-2 mt-1">
                     {getTimeDifference(image?.post_date)}
                   </div>
-                  {/* ปุ่มติดตาม/เลิกติดตาม */}
                   {user?.username !== image?.author && !isFollowing && (
                     <button
                       onClick={handleFollowClick}
@@ -230,8 +213,6 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
                     </button>
                   )}
                 </div>
-
-                {/* ปุ่มปิด Modal */}
                 <div className="flex space-x-2">
                   <button onClick={onClose} className="text-white">
                     ✕
@@ -256,18 +237,16 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
                 ))}
               </div>
               <div className="flex items-center p-4 h-18">
-                {/* กำหนด h-12 เพื่อให้ container มีความสูงที่แน่นอน */}
                 <input
                   type="text"
                   placeholder="Add a comment..."
                   value={newComment}
                   onChange={handleCommentChange}
-                  className="flex-1 p-2 rounded-lg border border-gray-300 mr-2 h-full" // กำหนด h-full เพื่อให้ความสูงเต็มของ parent container
+                  className="flex-1 p-2 rounded-lg border border-gray-300 mr-2 h-full"
                 />
-                {/* ปุ่ม favorite */}
                 <button
                   onClick={handleFavoriteClick}
-                  className="flex bg-white w-10 h-10 rounded-full justify-center items-center mr-2" // กำหนด h-full และเพิ่ม mr-2 สำหรับเว้นระยะ
+                  className="flex bg-white w-10 h-10 rounded-full justify-center items-center mr-2"
                 >
                   {isFavorite ? (
                     <FaBookmark color="black" size={20} />
@@ -275,12 +254,11 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
                     <FaRegBookmark color="black" size={20} />
                   )}
                 </button>
-                {/* ปุ่มส่งคอมเมนต์ */}
                 <button
                   onClick={handleAddComment}
-                  className="bg-white text-black rounded-full w-10 h-10 flex items-center justify-center" // ปุ่มเป็นวงกลมและจัดตำแหน่งให้ตรงกลาง
+                  className="bg-white text-black rounded-full w-10 h-10 flex items-center justify-center"
                 >
-                  <FaArrowUp  size={22} />
+                  <FaArrowUp size={22} />
                 </button>
               </div>
             </div>

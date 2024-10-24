@@ -101,7 +101,11 @@ const Author = () => {
   // ฟังก์ชันกดติดตาม/เลิกติดตาม
   const handleFollowClick = async () => {
     if (user && authorInfo?.username) {
-      const success = await handleFollow(user.username, authorInfo.username);
+      const success = await handleFollow(
+        user.username,
+        authorInfo.username,
+        isFollowing
+      ); // ส่ง isFollowing เข้าไป
       if (success) {
         setIsFollowing(!isFollowing); // สลับสถานะติดตาม
 
@@ -122,8 +126,8 @@ const Author = () => {
 
   return (
     <div>
-      <div className="bg-white text-black min-h-screen w-sc">
-        <div className="bg-black text-white flex justify-between items-center p-4">
+      <div className="bg-white text-black min-h-screen ">
+        <div className="bg-black text-white flex justify-between items-center p-4 sticky top-0 z-10">
           <button
             onClick={() => router.push('./home')}
             className="mx-5 text-5xl font-bold"
@@ -158,8 +162,8 @@ const Author = () => {
         </div>
 
         {/* ลำดับการแสดงผลของข้อมูลผู้ใช้ */}
-        <div>
-          <div className="flex items-center space-x-4 justify-center py-10">
+        <div className="flex justify-center py-10">
+          <div className="flex items-center space-x-4">
             <div className="pr-10">
               <img
                 src={
@@ -169,32 +173,32 @@ const Author = () => {
                 className="w-40 h-40 rounded-full object-cover"
               />
             </div>
-            <div>
-              <div className="flex">
+            <div className="flex flex-col justify-center">
+              {/* เพิ่ม flex-col และ justify-center ที่นี่ */}
+              <div className="flex items-center">
                 <h1 className="text-2xl font-bold pb-2">
                   {authorInfo.username || 'ไม่มีข้อมูล'}
                 </h1>
-                {user?.username !== authorInfo?.username ? (
-                  !isFollowing && (
-                    <button
-                      onClick={handleFollowClick}
-                      className="ml-2 text-sm rounded-lg mt-2 text-blue-500"
-                    >
-                      ติดตาม
-                    </button>
-                  )
-                ) : (
-                  <div>
-                    <button
-                      onClick={handleEditProfileClick} // เรียกฟังก์ชันเมื่อกดปุ่ม
-                      className="ml-2 text-sm rounded-lg mt-2 text-blue-500"
-                    >
-                      Edit Profile
-                    </button>
-                  </div>
+                {user?.username === authorInfo?.username ? null : ( // ถ้าเป็นโพสต์ของผู้ใช้เอง ให้ return null
+                  <>
+                    {!isFollowing ? (
+                      <button
+                        onClick={handleFollowClick}
+                        className="ml-2 text-md rounded-lg text-white bg-[#0095f6] p-1 px-5"
+                      >
+                        ติดตาม
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handleFollowClick}
+                        className="ml-2 text-md rounded-lg text-black bg-[#efefef] p-1 px-5"
+                      >
+                        กำลังติดตาม
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
-
               <div className="flex space-x-4 mt-1">
                 <div>
                   <span className="font-bold">{postCount}</span> โพสต์

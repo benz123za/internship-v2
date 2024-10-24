@@ -14,7 +14,8 @@ const MyFavPosts = () => {
   const [images, setImages] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [openModalComment, setOpenModalComment] = useState(false);
-  const [selectedImageIndex, setSelectedImageIndex] = useState(null); // สถานะสำหรับเก็บ index ของรูปที่ถูกคลิก
+  const [selectedImageIndex, setSelectedImageIndex] = useState(null);
+  const [authorInfo, setAuthorInfo] = useState([]);
 
   const toggleModal = () => {
     setOpenModal(!openModal);
@@ -33,9 +34,30 @@ const MyFavPosts = () => {
   };
 
   useEffect(() => {
-    // สร้างฟังก์ชัน async แยกออกมา
+    const fetchUserProfile = async (username) => {
+      try {
+        const response = await fetch('/api/getUserProfile', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            username,
+          }),
+        });
+
+        const result = await response.json();
+        if (response.ok) {
+          setAuthorInfo(result.data[0]);
+        } else {
+          console.error('Error:', result.error);
+        }
+      } catch (error) {
+        console.error('Error fetching user profile:', error);
+      }
+    };
+
     const fetchData = async (username) => {
-      // ดึงข้อมูลจาก API myFavoritePosts
       try {
         const response = await fetch('/api/getMyFavoritePosts', {
           method: 'POST',
@@ -43,31 +65,29 @@ const MyFavPosts = () => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            username, // ส่ง username ไปใน body
+            username,
           }),
         });
 
         const result = await response.json();
 
         if (response.ok) {
-          // ดึงข้อมูลสำเร็จ นำข้อมูลมาเก็บใน state
-          setImages(result.data); // สมมติว่าข้อมูลที่ได้เป็น array ของรูปภาพ
+          setImages(result.data);
         } else {
           console.error('Error:', result.error);
         }
       } catch (error) {
         console.error('Error fetching favorite posts:', error);
-        alert('An error occurred while fetching favorite posts.');
       }
     };
 
-    // ดึงข้อมูลผู้ใช้จากคุกกี้
     const cookieUser = Cookies.get('user');
     if (cookieUser) {
       try {
         const parsedUser = JSON.parse(cookieUser);
-        setUser(parsedUser); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลในคุกกี้
-        fetchData(parsedUser.username); // เรียก fetchData ด้วย username หลังจากตั้งค่า user
+        setUser(parsedUser);
+        fetchUserProfile(parsedUser.username);
+        fetchData(parsedUser.username);
       } catch (error) {
         console.error('Error parsing user cookie:', error);
       }
@@ -75,13 +95,14 @@ const MyFavPosts = () => {
   }, []);
 
   const handleImageClick = (index) => {
-    setSelectedImageIndex(index); // ตั้งค่า index ของรูปที่ถูกคลิก
+    setSelectedImageIndex(index);
     setOpenModalComment(true);
   };
 
   return (
     <div>
-      <div className="bg-black text-white flex justify-between items-center p-4">
+      {/* Header */}
+      <div className="bg-black text-white flex justify-between items-center p-4 sticky top-0 z-10">
         <button
           onClick={() => router.push('./home')}
           className="mx-5 text-5xl font-bold"
@@ -115,18 +136,54 @@ const MyFavPosts = () => {
         )}
       </div>
 
+      {/* Profile Info */}
+      <div className="flex items-center space-x-4 justify-center py-10">
+        <div className="pr-10">
+          <img
+            src={authorInfo.profile_image || 'https://via.placeholder.com/150'}
+            alt="Profile"
+            className="w-40 h-40 rounded-full object-cover"
+          />
+        </div>
+        <div>
+          <div className="flex">
+            <h1 className="text-2xl font-bold pb-2">
+              {authorInfo.username || 'ไม่มีข้อมูล'}
+            </h1>
+          </div>
+
+          <div className="flex space-x-4 mt-1">
+            <div>
+              <span className="font-bold">{images.length}</span> โพสต์
+            </div>
+            <div>
+              <span className="font-bold">
+                {authorInfo?.followers?.length || 0}
+              </span>
+              ผู้ติดตาม
+            </div>
+            <div>
+              <span className="font-bold">
+                {authorInfo?.following?.length || 0}
+              </span>
+              กำลังติดตาม
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Masonry Layout สำหรับแสดงโพสต์ */}
-      <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 p-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 p-4 mx-auto max-w-7xl">
         {images.map((image, index) => (
           <div
             key={image.id}
-            className="break-inside-avoid bg-white rounded-lg shadow-md border border-gray-300 mb-4 cursor-pointer" // ป้องกันการแบ่งโพสต์ใน Masonry
+            className="break-inside-avoid bg-white rounded-lg shadow-md border border-gray-300 mb-4 cursor-pointer"
             onClick={() => handleImageClick(index)}
           >
             <img
               src={image.image_url}
               alt="Favorite Post"
-              className="w-full h-auto max-w-full rounded-lg" // กำหนดขนาดสูงสุดของภาพให้พอดี
+              className="w-full h-auto max-w-full rounded-lg"
             />
             <div className="text-black mt-2 p-2">
               <p className="font-bold">{image.author}</p>
@@ -142,7 +199,7 @@ const MyFavPosts = () => {
       <CommentModal
         isOpen={openModalComment}
         onClose={toggleModalComment}
-        image={images[selectedImageIndex]} // ส่งข้อมูลของรูปที่ถูกเลือกไปยัง CommentModal
+        image={images[selectedImageIndex]}
         user={user}
       />
     </div>

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import { CiSearch } from 'react-icons/ci';
 
 const SearchBar = () => {
   const router = useRouter();
@@ -52,25 +53,31 @@ const SearchBar = () => {
   }, [searchRef]);
 
   return (
-    <div className="relative" ref={searchRef}>
-      <input
-        type="text"
-        className="bg-gray-200 text-black rounded-full px-4 py-2 mr-4 w-96"
-        placeholder="Search users..."
-        value={searchQuery}
-        onChange={(e) => handleSearch(e.target.value)} // เรียกใช้ handleSearch ทุกครั้งที่พิมพ์
-      />
+    <div className="relative w-full max-w-lg" ref={searchRef}>
+      <div className="relative flex items-center w-full outline-none border border-[#343434] rounded-full">
+        <input
+          type="text"
+          className="bg-[#121212] text-white rounded-full px-4 py-2 w-full outline-none border border-transparent focus:border-[#343434] transition duration-200" // เปลี่ยนสีเส้นขอบเมื่อมีการโฟกัส
+          placeholder="ค้นหา" // เปลี่ยน placeholder เป็นภาษาไทย
+          value={searchQuery}
+          onChange={(e) => handleSearch(e.target.value)} // เรียกใช้ handleSearch ทุกครั้งที่พิมพ์
+        />
+        <div className="absolute right-0 h-full bg-[#222222] px-4 rounded-r-full flex items-center justify-center">
+          <CiSearch className="text-white" size={24} />{' '}
+        </div>
+      </div>
 
-      {/* แสดงผลลัพธ์การค้นหา */}
+      {/* แสดงผลลัพธ์การค้นหาจาก API */}
       {searchResults.length > 0 && (
-        <div className="absolute left-0 top-full mt-1 bg-white text-black shadow-lg w-full z-10">
-          <ul className="max-h-60 overflow-y-auto">
+        <div className="absolute left-0 top-full mt-1 bg-[#222222] text-white shadow-lg w-full z-10 rounded-lg border border-[#343434]">
+          <ul className="max-h-60 overflow-y-auto p-2">
             {searchResults.map((user) => (
               <li
                 key={user.id}
-                className="p-2 hover:bg-gray-200 cursor-pointer"
+                className="flex items-center p-2 hover:bg-gray-700 cursor-pointer"
                 onClick={() => router.push(`/author?author=${user.username}`)} // เพิ่มฟังก์ชันสำหรับการคลิกผลลัพธ์
               >
+                <CiSearch className="mr-2" />
                 {user.username}
               </li>
             ))}
