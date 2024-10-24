@@ -34,7 +34,9 @@ const Author = () => {
   const toggleModal = () => setOpenModal(!openModal);
   const handleProfileUpdate = (newUsername) => {
     console.log('Updated username:', newUsername);
-    router.push(`/author?author=${newUsername}`).then(() => router.reload());
+    router
+      .push(`/author?author=${newUsername || authorInfo?.username}`)
+      .then(() => router.reload());
   };
 
   const handleImageClick = (index) => {
@@ -168,7 +170,8 @@ const Author = () => {
                 </h1>
 
                 {/* ถ้า authorInfo.username ตรงกับ userProfile.username ให้แสดงปุ่มแก้ไขโปรไฟล์ */}
-                {user?.username === authorInfo?.username ? (
+                {user?.username === authorInfo?.username ||
+                user?.email === authorInfo?.email ? (
                   <button
                     onClick={() => setIsEditProfileOpen(true)}
                     className="ml-2 text-md rounded-lg text-white bg-[#0095f6] p-1 px-5"
