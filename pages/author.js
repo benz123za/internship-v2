@@ -129,7 +129,7 @@ const Author = () => {
               <button className="bg-white w-10 h-10 rounded-full mr-3 items-center justify-center flex">
                 <HiPlus color="black" size={200} onClick={handlePost} />
               </button>
-              <ProfileToggle />
+              <ProfileToggle email={user?.email} />
             </div>
           ) : (
             <div className="flex gap-3 mx-4">

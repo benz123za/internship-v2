@@ -1,4 +1,3 @@
-// pages/api/getUserTarget.js
 import { db } from '../../lib/db'; // Import Firestore instance
 import {
   collection,
@@ -19,13 +18,20 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { username, target } = req.body; // ดึง username และ target จาก request body
+    const { username, email, target } = req.body; // เพิ่ม email เข้ามาใน body
 
-    if (!username || !target) {
-      return res
-        .status(400)
-        .json({ error: 'Username and Target are required' });
+    // ตรวจสอบว่า target มีการส่งมาหรือไม่
+    if (!target) {
+      return res.status(400).json({ error: 'Target is required' });
     }
+
+    // ตรวจสอบว่าอย่างน้อยต้องมี username หรือ email ส่งเข้ามา
+    if (!username && !email) {
+      return res.status(400).json({ error: 'Username or Email is required' });
+    }
+
+    const identifierType = email ? 'email' : 'username'; // ใช้ email ถ้ามี ไม่เช่นนั้นใช้ username
+    const identifierValue = email || username; // ค่าที่จะใช้ในการค้นหา
 
     // Query ข้อมูลของ target จาก Firestore
     const usersRef = collection(db, 'users');
@@ -41,8 +47,11 @@ export default async function handler(req, res) {
     const targetUser = querySnapshot.docs[0].data(); // ดึงข้อมูลของ target user
     const targetDocId = querySnapshot.docs[0].id; // เก็บ ID ของ target doc
 
-    // Query ข้อมูลของ username ที่ส่งมาจาก client เพื่อเช็คสถานะการติดตาม
-    const currentUserQuery = query(usersRef, where('username', '==', username));
+    // Query ข้อมูลของ current user โดยใช้ email หรือ username
+    const currentUserQuery = query(
+      usersRef,
+      where(identifierType, '==', identifierValue)
+    );
     const currentUserSnapshot = await getDocs(currentUserQuery);
 
     if (currentUserSnapshot.empty) {
@@ -62,7 +71,7 @@ export default async function handler(req, res) {
 
       // อัพเดทใน doc ของ target user เพื่อลดจำนวน follower
       await updateDoc(doc(db, 'users', targetDocId), {
-        followers: arrayRemove(username),
+        followers: arrayRemove(identifierValue),
       });
 
       return res.status(200).json({ message: 'Unfollowed successfully' });
@@ -74,7 +83,7 @@ export default async function handler(req, res) {
 
       // อัพเดทใน doc ของ target user เพื่อเพิ่มจำนวน follower
       await updateDoc(doc(db, 'users', targetDocId), {
-        followers: arrayUnion(username),
+        followers: arrayUnion(identifierValue),
       });
 
       return res.status(200).json({ message: 'Followed successfully' });

@@ -6,7 +6,7 @@ export default async function handler(req, res) {
     // Extracting necessary fields from the request body
     const { title, content, author, category, tags, views, status, image_url } =
       req.body;
-    
+
     // Capture the current date and username (assuming username is provided in the request body)
     const post_date = new Date(); // Get the current date and time
     const username = req.body.author || 'Anonymous'; // Use 'Anonymous' if username is not provided

@@ -27,11 +27,7 @@ const Home = () => {
   return (
     <>
       <div className="bg-[url('/image/paper_texture.jpg')] bg-cover bg-no-repeat min-h-screen font-kimchi">
-        {' '}
-        {/* ใช้ font-kimchi ที่ container หลัก */}
         <div className="bg-black text-white flex justify-between items-center p-4 font-kimchi">
-          {' '}
-          {/* เปลี่ยนเป็น font-kimchi */}
           <button
             onClick={() => router.push('./home')}
             className="mx-5 text-5xl font-bold"
@@ -40,7 +36,7 @@ const Home = () => {
           </button>
           {user ? (
             <div className="mx-">
-              <ProfileToggle />
+              <ProfileToggle email={user?.email} />
             </div> // แสดง div เปล่า ถ้าไม่มีค่า user.username
           ) : (
             <div className="flex gap-3 mx-4">

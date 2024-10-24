@@ -43,7 +43,7 @@ const Post = () => {
         </button>
         {user?.username ? (
           <div className="mx-">
-            <ProfileToggle />
+            <ProfileToggle email={user?.email} />
           </div>
         ) : (
           <div className="flex gap-3 mx-4">
@@ -128,7 +128,7 @@ const Post = () => {
                 file,
                 title,
                 description,
-                username,
+                user?.id ? user.email : username, // ถ้า user.id มีค่า ให้ใช้ user.email แทน username
                 tags,
                 router,
                 setErrorMessage

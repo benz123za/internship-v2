@@ -13,7 +13,8 @@ import {
 import { getTimeDifference } from '../../utils/helper';
 import Loading from './loading';
 import LoginModal from './loginModal';
-
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '../../lib/db';
 const CommentModal = ({ isOpen, onClose, image, user }) => {
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState('');
@@ -23,12 +24,13 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
   const [authorInfo, setAuthorInfo] = useState(null);
   const [loading, setLoading] = useState(false);
   const [openModal, setOpenModal] = useState(false);
+  console.log(user);
   const router = useRouter();
-
+  console.log(userProfile);
   const toggleModal = () => {
     setOpenModal(!openModal);
   };
-
+  console.log(user);
   useEffect(() => {
     if (isOpen && image?.author) {
       fetchAuthorInfo(image.author).then((data) => setAuthorInfo(data));
@@ -66,7 +68,7 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
   }, [isOpen, image]);
 
   const handleCommentChange = (e) => setNewComment(e.target.value);
-
+  console.log(user);
   const handleAddComment = async () => {
     if (!userProfile) {
       setOpenModal(true);
@@ -74,29 +76,70 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
     }
 
     if (newComment.trim() !== '') {
+      let author = user?.username || 'Anonymous'; // ค่า default
+      let profileImage =
+        user?.profile_image || 'https://via.placeholder.com/30'; // ใช้รูปภาพโปรไฟล์หรือค่าเริ่มต้น
+
+      // ตรวจสอบว่ามี user.id หรือไม่ ถ้ามีให้ใช้ email หา username
+      if (user?.id) {
+        try {
+          // Query หา username จาก Firestore โดยใช้ email
+          const q = query(
+            collection(db, 'users'),
+            where('email', '==', user.email)
+          );
+          const querySnapshot = await getDocs(q);
+
+          if (!querySnapshot.empty) {
+            querySnapshot.forEach((doc) => {
+              const userData = doc.data();
+              author = userData.username; // ดึง username จาก Firestore
+              profileImage = userData.profile_image || profileImage; // ใช้ profile_image ถ้ามีจาก Firestore
+            });
+          } else {
+            console.error('ไม่พบผู้ใช้ที่มีอีเมลนี้');
+          }
+        } catch (error) {
+          console.error('เกิดข้อผิดพลาดในการดึงข้อมูลจาก Firestore:', error);
+        }
+      }
+
+      // เพิ่มคอมเมนต์
       const success = await addComment(
         image?.id,
-        user?.username || 'Anonymous',
+        author, // ส่ง username ที่ได้จาก Firestore หรือค่า fallback
         newComment
       );
+
       if (success) {
         setComments([
           ...comments,
-          { comment_text: newComment, username: user?.username || 'Anonymous' },
+          {
+            comment_text: newComment,
+            userInfo: {
+              username: author,
+              profile_image: profileImage, // เพิ่มรูปโปรไฟล์ในคอมเมนต์ใหม่
+            },
+          },
         ]);
-        setNewComment('');
+        setNewComment(''); // ล้างช่องคอมเมนต์หลังจากเพิ่มสำเร็จ
       }
     }
   };
 
   const handleFollowClick = async () => {
     if (user && image?.author && user.username !== image.author) {
-      const success = await handleFollow(user.username, image.author);
+      const success = await handleFollow(
+        user.id ? null : user.username, // ถ้ามี user.id ไม่ต้องส่ง username
+        image.author,
+        isFollowing,
+        user.id ? user.email : null // ส่ง email ถ้ามี user.id
+      );
       if (success) {
         setIsFollowing(!isFollowing);
       }
     } else {
-      alert('You cannot follow yourself');
+      alert('คุณไม่สามารถติดตามตัวเองได้');
     }
   };
 
@@ -187,12 +230,17 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
                 {comments.map((comment, index) => (
                   <div key={index} className="flex items-center mb-4">
                     <img
-                      src="https://via.placeholder.com/30"
+                      src={
+                        comment?.userInfo?.profile_image ||
+                        'https://via.placeholder.com/30' ||
+                        newComment?.userInfo?.profile_image
+                      }
                       alt="avatar"
                       className="w-8 h-8 rounded-full mr-2"
                     />
+
                     <span className="text-black font-bold">
-                      {comment.username}
+                      {comment?.userInfo?.username}
                     </span>
                     <span className="text-black ml-2">
                       {comment.comment_text}

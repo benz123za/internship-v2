@@ -71,7 +71,12 @@ export const fetchAuthorPosts = async (username) => {
 };
 
 // ฟังก์ชันติดตาม/เลิกติดตาม
-export const handleFollow = async (username, target, isFollowing) => {
+export const handleFollow = async (
+  username,
+  target,
+  isFollowing,
+  email = null
+) => {
   try {
     const response = await fetch('/api/followAndUnfollow', {
       method: 'POST',
@@ -79,15 +84,16 @@ export const handleFollow = async (username, target, isFollowing) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        username,
+        // ถ้ามี email ให้ส่ง email แทน username
+        ...(email ? { email } : { username }), // ส่ง email ถ้ามีค่า, ถ้าไม่มีให้ส่ง username
         target,
-        action: isFollowing ? 'unfollow' : 'follow', // ส่ง action ไปด้วย
+        action: isFollowing ? 'unfollow' : 'follow',
       }),
     });
 
     const result = await response.json();
     if (response.ok) {
-      return true; // ส่งกลับว่าทำงานสำเร็จ
+      return true; // Return success
     } else {
       console.error('Error handling follow/unfollow:', result.error);
       return false;

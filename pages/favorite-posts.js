@@ -36,7 +36,7 @@ const MyFavPosts = () => {
   };
 
   useEffect(() => {
-    const fetchUserProfile = async (username) => {
+    const fetchUserProfile = async (identifier, type) => {
       try {
         const response = await fetch('/api/getUserProfile', {
           method: 'POST',
@@ -44,7 +44,7 @@ const MyFavPosts = () => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            username,
+            [type]: identifier, // ใช้ key เป็น email หรือ username
           }),
         });
 
@@ -63,7 +63,7 @@ const MyFavPosts = () => {
       }
     };
 
-    const fetchData = async (username) => {
+    const fetchData = async (identifier, type) => {
       try {
         const response = await fetch('/api/getMyFavoritePosts', {
           method: 'POST',
@@ -71,7 +71,7 @@ const MyFavPosts = () => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            username,
+            [type]: identifier, // ใช้ key เป็น email หรือ username
           }),
         });
 
@@ -92,8 +92,17 @@ const MyFavPosts = () => {
       try {
         const parsedUser = JSON.parse(cookieUser);
         setUser(parsedUser);
-        fetchUserProfile(parsedUser.username);
-        fetchData(parsedUser.username);
+
+        // ตรวจสอบว่ามี user.id หรือไม่ ถ้ามีจะส่ง email แทน username
+        const identifierType = parsedUser.id ? 'email' : 'username';
+        const identifierValue = parsedUser.id
+          ? parsedUser.email
+          : parsedUser.username;
+
+        // ดึงข้อมูลโปรไฟล์
+        fetchUserProfile(identifierValue, identifierType);
+        // ดึงข้อมูลโพสต์ที่ชื่นชอบ
+        fetchData(identifierValue, identifierType);
       } catch (error) {
         console.error('Error parsing user cookie:', error);
       }
@@ -122,7 +131,7 @@ const MyFavPosts = () => {
             <button className="bg-white w-10 h-10 rounded-full mr-3 items-center justify-center flex">
               <HiPlus color="black" size={200} onClick={handlePost} />
             </button>
-            <ProfileToggle />
+            <ProfileToggle email={user?.email} />
           </div>
         ) : (
           <div className="flex gap-3 mx-4">
@@ -145,7 +154,7 @@ const MyFavPosts = () => {
       <div className="flex items-center space-x-4 justify-center py-10">
         <div className="pr-10">
           <img
-            src={authorInfo.profile_image || 'https://via.placeholder.com/150'}
+            src={authorInfo?.profile_image || 'https://via.placeholder.com/150'}
             alt="Profile"
             className="w-40 h-40 rounded-full object-cover"
           />
@@ -153,7 +162,7 @@ const MyFavPosts = () => {
         <div>
           <div className="flex">
             <h1 className="text-2xl font-bold pb-2">
-              {authorInfo.username || 'ไม่มีข้อมูล'}
+              {authorInfo?.username || 'ไม่มีข้อมูล'}
             </h1>
           </div>
 
