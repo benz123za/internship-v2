@@ -12,7 +12,39 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
   const [isFollowing, setIsFollowing] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const [userProfile, setUserProfile] = useState(null);
+  const [authorInfo, setAuthorInfo] = useState(null);
   const router = useRouter();
+  // console.log(image)
+  console.log(authorInfo);
+  useEffect(() => {
+    if (isOpen && image?.author) {
+      fetchAuthorInfo(image.author); // เรียกใช้ฟังก์ชันเพื่อดึงข้อมูลของผู้เขียน
+      fetchComments();
+    }
+  }, [isOpen, image]);
+
+  const fetchAuthorInfo = async (authorUsername) => {
+    try {
+      const response = await fetch('/api/getAuthorInfo', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username: authorUsername }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setAuthorInfo(data.data[0]);
+        // ทำบางอย่างกับข้อมูลที่ได้ เช่น แสดงข้อมูลผู้เขียน
+        console.log('Author Info:', data);
+      } else {
+        console.error('Failed to fetch author info');
+      }
+    } catch (error) {
+      console.error('Error fetching author info:', error);
+    }
+  };
 
   const fetchUserProfile = async (username) => {
     try {
@@ -196,12 +228,19 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
               <div className="flex justify-between items-center text-sm text-white p-4">
                 <div className="flex items-center">
                   <div
-                    className="ml-1 text-lg font-bold cursor-pointer"
+                    className="ml-1 text-2xl font-bold cursor-pointer flex "
                     onClick={handleAuthorClick}
                   >
-                    {image?.author}
+                    <img
+                      className="w-12 h-12 rounded-full object-cover"
+                      src={authorInfo?.profile_image}
+                      alt="Author Profile"
+                    />
+                    <div className="flex items-center">
+                      <div className="pl-2">{image?.author}</div>
+                    </div>
                   </div>
-                  <div className="ml-2 mt-1">
+                  <div className="ml-2 text-sm mt-2">
                     {getTimeDifference(image?.post_date)}
                   </div>
                   {user?.username !== image?.author && !isFollowing && (
@@ -219,6 +258,8 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
                   </button>
                 </div>
               </div>
+              <div className="text-white ml-5 text-xl">{image?.title}</div>
+              <div className="text-white ml-5 text-lg">{image?.content}</div>
               <div className="flex-1 overflow-y-scroll p-4 scrollbar-hide">
                 {comments.map((comment, index) => (
                   <div key={index} className="flex items-center mb-4">
