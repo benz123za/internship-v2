@@ -2,6 +2,7 @@ import { Button } from 'flowbite-react';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import ProfileToggle from './components/profileToggle';
+import SearchBar from './components/searchbar';
 import { HiPlus } from 'react-icons/hi';
 import Cookies from 'js-cookie';
 import LoginModal from './components/loginModal';
@@ -13,7 +14,7 @@ const Home = () => {
   const [images, setImages] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [openModalComment, setOpenModalComment] = useState(false);
-  const [selectedImageIndex, setSelectedImageIndex] = useState(null); // สถานะสำหรับเก็บ index ของรูปที่ถูกคลิก
+  const [selectedImageIndex, setSelectedImageIndex] = useState(null);
 
   const toggleModal = () => {
     setOpenModal(!openModal);
@@ -31,20 +32,18 @@ const Home = () => {
     setOpenModalComment(!openModalComment);
   };
 
+  // Fetch initial posts
   useEffect(() => {
-    // สร้างฟังก์ชัน async แยกออกมา
     const fetchData = async () => {
-      // ดึงข้อมูลผู้ใช้จากคุกกี้
       const cookieUser = Cookies.get('user');
       if (cookieUser) {
         try {
-          setUser(JSON.parse(cookieUser)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลในคุกกี้
+          setUser(JSON.parse(cookieUser));
         } catch (error) {
           console.error('Error parsing user cookie:', error);
         }
       }
 
-      // ดึงข้อมูลจาก API getPost
       try {
         const response = await fetch('/api/getPost', {
           method: 'POST',
@@ -56,8 +55,7 @@ const Home = () => {
         const result = await response.json();
 
         if (response.ok) {
-          // ดึงข้อมูลสำเร็จ นำข้อมูลมาเก็บใน state
-          setImages(result.data); // สมมติว่าข้อมูลที่ได้เป็น array ของรูปภาพ
+          setImages(result.data);
         } else {
           console.error('Error:', result.error);
         }
@@ -67,18 +65,18 @@ const Home = () => {
       }
     };
 
-    // เรียกใช้งานฟังก์ชัน fetchData
     fetchData();
   }, []);
 
   const handleImageClick = (index) => {
-    setSelectedImageIndex(index); // ตั้งค่า index ของรูปที่ถูกคลิก
+    setSelectedImageIndex(index);
     setOpenModalComment(true);
   };
 
   return (
-    <div >
-      <div className="bg-black text-white flex justify-between items-center p-4">
+    <div>
+      {/* Header */}
+      <div className="bg-black text-white flex justify-between items-center p-4 relative">
         <button
           onClick={() => router.push('./home')}
           className="mx-5 text-5xl font-bold"
@@ -86,6 +84,10 @@ const Home = () => {
         >
           ARTBANBAN
         </button>
+
+        {/* ใช้ SearchBar Component */}
+        <SearchBar />
+
         {user?.username ? (
           <div className="flex">
             <button className="bg-white w-10 h-10 rounded-full mr-3 items-center justify-center flex">
@@ -109,8 +111,9 @@ const Home = () => {
           </div>
         )}
       </div>
+
+      {/* ส่วนแสดงรูปภาพแบบ Masonry */}
       <div className="p-20">
-        {/* ส่วนแสดงรูปภาพแบบ Masonry */}
         <div
           className="masonry-grid"
           style={{ columnCount: 3, columnGap: '16px' }}
@@ -122,7 +125,7 @@ const Home = () => {
               style={{ breakInside: 'avoid' }}
             >
               <button
-                onClick={() => handleImageClick(index)} // ส่ง index ของรูปไปที่ handleImageClick
+                onClick={() => handleImageClick(index)}
                 className="w-full"
                 style={{ background: 'none', border: 'none', padding: 0 }}
               >
@@ -136,11 +139,12 @@ const Home = () => {
           ))}
         </div>
       </div>
+
       <LoginModal isOpen={openModal} onClose={toggleModal} />
       <CommentModal
         isOpen={openModalComment}
         onClose={toggleModalComment}
-        image={images[selectedImageIndex]} // ส่งข้อมูลของรูปที่ถูกเลือกไปยัง CommentModal
+        image={images[selectedImageIndex]}
         user={user}
       />
     </div>

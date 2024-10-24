@@ -6,6 +6,7 @@ import { HiPlus } from 'react-icons/hi';
 import Cookies from 'js-cookie';
 import LoginModal from './components/loginModal';
 import CommentModal from './components/commentModal';
+import SearchBar from './components/searchbar';
 
 const Home = () => {
   const router = useRouter();
@@ -86,6 +87,8 @@ const Home = () => {
         >
           ARTBANBAN
         </button>
+        <SearchBar />
+
         {user?.username ? (
           <div className="flex">
             <button className="bg-white w-10 h-10 rounded-full mr-3 items-center justify-center flex">

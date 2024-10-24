@@ -1,14 +1,38 @@
 import { useRouter } from 'next/router';
 import React, { useState, useEffect } from 'react';
-import { IoPaperPlaneSharp } from 'react-icons/io5';
-import { handleFollow, fetchUserProfile } from '../../utils/api'; // import ฟังก์ชัน follow/unfollow และ fetchUserProfile
+import { FaArrowUp } from "react-icons/fa";
 import Cookies from 'js-cookie';
-
+import { FaBookmark } from 'react-icons/fa6';
+import { FaRegBookmark } from 'react-icons/fa';
 const CommentModal = ({ isOpen, onClose, image, user }) => {
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState('');
   const [isFollowing, setIsFollowing] = useState(false); // เพิ่มสถานะติดตาม
+  const [isFavorite, setIsFavorite] = useState(false); // เพิ่มสถานะ favorite
+  const [userProfile, setUserProfile] = useState(null); // เพิ่มสถานะสำหรับ userProfile
   const router = useRouter(); // ใช้งาน router
+
+  // ฟังก์ชันดึงข้อมูลโปรไฟล์ผู้ใช้
+  const fetchUserProfile = async (username) => {
+    try {
+      const response = await fetch('/api/getUserProfile', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username }), // ส่ง username ไปใน body ของ request
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setUserProfile(data.data[0]); // ตั้งค่าโปรไฟล์ของผู้ใช้ที่ดึงมาได้
+      } else {
+        console.error('Failed to fetch user profile');
+      }
+    } catch (error) {
+      console.error('Error fetching user profile:', error);
+    }
+  };
 
   // ฟังก์ชันดึงข้อมูลคอมเมนต์
   const fetchComments = async () => {
@@ -50,29 +74,37 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
     return 'Just now'; // ถ้าเวลาผ่านไปน้อยกว่า 1 นาที
   };
 
-  // เช็คว่าผู้ใช้กำลังติดตาม author อยู่หรือไม่
+  // เช็คว่าผู้ใช้กำลังติดตาม author หรือ favorite post นี้อยู่หรือไม่
   useEffect(() => {
-    const checkIfFollowing = async () => {
+    const checkIfFollowingAndFavorite = async () => {
       const cookieUser = Cookies.get('user');
       const parsedUser = cookieUser ? JSON.parse(cookieUser) : null;
 
       if (parsedUser?.username) {
-        const userProfileData = await fetchUserProfile(parsedUser.username);
+        // เรียกฟังก์ชัน fetchUserProfile เพื่อดึงข้อมูลโปรไฟล์ผู้ใช้
+        await fetchUserProfile(parsedUser.username);
 
         // ตรวจสอบว่าผู้ใช้กำลังติดตามผู้เขียนอยู่หรือไม่
-        if (userProfileData?.following?.includes(image?.author)) {
+        if (userProfile?.following?.includes(image?.author)) {
           setIsFollowing(true);
         } else {
           setIsFollowing(false);
+        }
+
+        // ตรวจสอบว่าผู้ใช้ favorite post นี้หรือไม่
+        if (userProfile?.favorites?.includes(image?.id)) {
+          setIsFavorite(true); // ตั้งค่า favorite เป็น true ถ้ามี postId นี้ใน favorites
+        } else {
+          setIsFavorite(false);
         }
       }
     };
 
     if (isOpen && image?.author) {
-      checkIfFollowing();
+      checkIfFollowingAndFavorite();
       fetchComments();
     }
-  }, [isOpen, image]);
+  }, [isOpen, image, userProfile]); // ดึงข้อมูลเมื่อ userProfile เปลี่ยนแปลง
 
   const handleCommentChange = (e) => {
     setNewComment(e.target.value);
@@ -127,6 +159,31 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
       if (success) {
         setIsFollowing(!isFollowing); // สลับสถานะติดตาม
       }
+    }
+  };
+
+  // ฟังก์ชันสำหรับกด favorite
+  const handleFavoriteClick = async () => {
+    try {
+      const response = await fetch('/api/toggleFavorite', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: user?.username, // ส่ง username ของผู้ใช้งาน
+          postId: image?.id, // ส่ง postId ของโพสต์
+        }),
+      });
+
+      const result = await response.json();
+      if (response.ok) {
+        setIsFavorite(!isFavorite); // สลับสถานะ favorite
+      } else {
+        console.error('Failed to toggle favorite:', result.error);
+      }
+    } catch (error) {
+      console.error('Error:', error);
     }
   };
 
@@ -198,19 +255,32 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
                   </div>
                 ))}
               </div>
-              <div className="flex items-center p-4">
+              <div className="flex items-center p-4 h-18">
+                {/* กำหนด h-12 เพื่อให้ container มีความสูงที่แน่นอน */}
                 <input
                   type="text"
                   placeholder="Add a comment..."
                   value={newComment}
                   onChange={handleCommentChange}
-                  className="flex-1 p-2 rounded-lg border border-gray-300 mr-2"
+                  className="flex-1 p-2 rounded-lg border border-gray-300 mr-2 h-full" // กำหนด h-full เพื่อให้ความสูงเต็มของ parent container
                 />
+                {/* ปุ่ม favorite */}
+                <button
+                  onClick={handleFavoriteClick}
+                  className="flex bg-white w-10 h-10 rounded-full justify-center items-center mr-2" // กำหนด h-full และเพิ่ม mr-2 สำหรับเว้นระยะ
+                >
+                  {isFavorite ? (
+                    <FaBookmark color="black" size={20} />
+                  ) : (
+                    <FaRegBookmark color="black" size={20} />
+                  )}
+                </button>
+                {/* ปุ่มส่งคอมเมนต์ */}
                 <button
                   onClick={handleAddComment}
-                  className="bg-white text-black rounded-full w-8 font-bold h-8 flex items-center justify-center"
+                  className="bg-white text-black rounded-full w-10 h-10 flex items-center justify-center" // ปุ่มเป็นวงกลมและจัดตำแหน่งให้ตรงกลาง
                 >
-                  <IoPaperPlaneSharp />
+                  <FaArrowUp  size={22} />
                 </button>
               </div>
             </div>

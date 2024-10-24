@@ -15,6 +15,7 @@ import {
 } from '../utils/api';
 import CommentModal from './components/commentModal';
 import EditProfile from './components/editProfile';
+import SearchBar from './components/searchbar';
 
 const Author = () => {
   const [images, setImages] = useState([]); // สำหรับเก็บข้อมูลโพสต์
@@ -130,6 +131,8 @@ const Author = () => {
           >
             ARTBANBAN
           </button>
+          <SearchBar />
+
           {user?.username ? (
             <div className="flex">
               <button className="bg-white w-10 h-10 rounded-full mr-3 items-center justify-center flex">

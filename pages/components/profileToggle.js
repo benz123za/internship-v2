@@ -101,11 +101,16 @@ const ProfileToggle = () => {
             onClick={handleMyProfile}
             className="px-4 py-2 text-black hover:bg-gray-100 w-full items-start flex"
           >
-            My profile
+            My Profile
           </button>
-          <a href="#" className="block px-4 py-2 text-black hover:bg-gray-100">
-            Link 2
-          </a>
+          <button
+            onClick={() => {
+              router.push('../myFavPosts');
+            }}
+            className="px-4 py-2 text-black hover:bg-gray-100 w-full items-start flex"
+          >
+            My Favorite
+          </button>
           <button
             onClick={handleLogout}
             className="block w-full text-left px-4 py-2 text-black hover:bg-gray-100"
