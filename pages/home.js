@@ -7,6 +7,7 @@ import { HiPlus } from 'react-icons/hi';
 import Cookies from 'js-cookie';
 import LoginModal from './components/loginModal';
 import CommentModal from './components/commentModal';
+import Loading from './components/loading';
 
 const Home = () => {
   const router = useRouter();
@@ -15,6 +16,7 @@ const Home = () => {
   const [openModal, setOpenModal] = useState(false);
   const [openModalComment, setOpenModalComment] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
+  const [loading, setLoading] = useState(true); // เริ่มต้นเป็น true
 
   const toggleModal = () => {
     setOpenModal(!openModal);
@@ -37,11 +39,11 @@ const Home = () => {
     const fetchData = async () => {
       const cookieUser = Cookies.get('user');
       if (cookieUser) {
-        try {
-          setUser(JSON.parse(cookieUser));
-        } catch (error) {
-          console.error('Error parsing user cookie:', error);
-        }
+        const parsedUser = JSON.parse(cookieUser);
+        setUser(parsedUser);
+        console.log('ข้อมูลผู้ใช้จาก cookies:', parsedUser);
+      } else {
+        console.log('ไม่พบข้อมูลผู้ใช้ใน cookies');
       }
 
       try {
@@ -62,6 +64,11 @@ const Home = () => {
       } catch (error) {
         console.error('Error fetching posts:', error);
         alert('An error occurred while fetching posts.');
+      } finally {
+        // ปิด loading modal หลังจาก fetch เสร็จสิ้น ไม่ว่าจะสำเร็จหรือเกิด error
+        setTimeout(() => {
+          setLoading(false);
+        }, 700);
       }
     };
 
@@ -72,15 +79,13 @@ const Home = () => {
     setSelectedImageIndex(index);
     setOpenModalComment(true);
   };
-
   return (
-    <div>
+    <div className="bg-[url('/image/paper_texture.jpg')] bg-cover bg-no-repeat min-h-screen font-kimchi">
       {/* Header */}
       <div className="bg-black text-white flex justify-between items-center p-4 sticky top-0 z-10">
         <button
           onClick={() => router.push('./home')}
           className="mx-5 text-5xl font-bold"
-          style={{ fontFamily: "'Indie Flower', cursive" }}
         >
           ARTBANBAN
         </button>
@@ -93,7 +98,7 @@ const Home = () => {
             <button className="bg-white w-10 h-10 rounded-full mr-3 items-center justify-center flex">
               <HiPlus color="black" size={200} onClick={handlePost} />
             </button>
-            <ProfileToggle />
+            <ProfileToggle email={user?.email} />
           </div>
         ) : (
           <div className="flex gap-3 mx-4">
@@ -141,6 +146,7 @@ const Home = () => {
       </div>
 
       <LoginModal isOpen={openModal} onClose={toggleModal} />
+      <Loading isLoading={loading} />
       <CommentModal
         isOpen={openModalComment}
         onClose={toggleModalComment}

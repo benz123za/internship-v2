@@ -31,7 +31,7 @@ const Post = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col items-center">
+    <div className="min-h-screen flex flex-col items-center bg-[url('/image/paper_texture.jpg')] bg-cover bg-no-repeat">
       {/* Header */}
       <div className="bg-black text-white flex justify-between items-center p-4 w-full sticky top-0 z-10">
         <button
@@ -60,7 +60,7 @@ const Post = () => {
       </div>
 
       {/* Main Form */}
-      <div className="flex flex-col md:flex-row items-start p-10 w-full max-w-5xl">
+      <div className="flex flex-col md:flex-row items-start p-10 w-full max-w-5xl ">
         {/* Left: File Upload */}
         <div className="w-full md:w-1/2 p-4">
           <div
@@ -197,6 +197,13 @@ const Post = () => {
           </form>
         </div>
       </div>
+
+      {/* GIF ตรงขวาล่าง */}
+      <img
+        src="/image/cat1.webp"
+        alt="Profile GIF"
+        className=" object-cover fixed bottom-1 right-5 "
+      />
     </div>
   );
 };

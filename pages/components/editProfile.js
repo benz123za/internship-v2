@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/router';
+
 const EditProfile = ({ isOpen, onClose, user, onSave }) => {
-  const [username, setUsername] = useState(user?.username || '');
+  const [username, setUsername] = useState(user?.username || ''); // username ใหม่ที่แก้ไข
   const [nickname, setNickname] = useState(user?.nickname || '');
   const [password, setPassword] = useState('');
   const [image, setImage] = useState(null);
@@ -10,6 +11,9 @@ const EditProfile = ({ isOpen, onClose, user, onSave }) => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const router = useRouter();
+
+  const oldUsername = user?.username; // username เก่า
+
   if (!isOpen) return null;
 
   // ฟังก์ชันเพื่อจัดการการเปลี่ยนรูปภาพและแสดง preview
@@ -22,22 +26,6 @@ const EditProfile = ({ isOpen, onClose, user, onSave }) => {
     }
   };
 
-  // ฟังก์ชันสำหรับจัดการการลากไฟล์เข้าไปในพื้นที่อัปโหลด
-  const handleDragOver = (e) => {
-    e.preventDefault(); // ป้องกันการกระทำเริ่มต้นของเบราว์เซอร์
-  };
-
-  // ฟังก์ชันสำหรับการปล่อยไฟล์ในพื้นที่อัปโหลด
-  const handleDrop = (e) => {
-    e.preventDefault();
-    const droppedFile = e.dataTransfer.files[0];
-    if (droppedFile) {
-      setImage(droppedFile);
-      const previewUrl = URL.createObjectURL(droppedFile);
-      setImagePreview(previewUrl);
-    }
-  };
-
   const handleSave = async () => {
     setLoading(true);
     setMessage(null);
@@ -46,7 +34,8 @@ const EditProfile = ({ isOpen, onClose, user, onSave }) => {
       // สร้างข้อมูลแบบฟอร์มเพื่อส่ง
       const formData = new FormData();
       formData.append('id', user?.id);
-      formData.append('username', username);
+      formData.append('oldUsername', oldUsername); // ส่ง username เก่า
+      formData.append('username', username); // ส่ง username ใหม่
       formData.append('nickname', nickname);
       formData.append('password', password);
       if (image) {
@@ -102,12 +91,8 @@ const EditProfile = ({ isOpen, onClose, user, onSave }) => {
           <label className="block text-sm font-medium mb-1 text-black">
             รูปโปรไฟล์
           </label>
-          <div className="w-full p-4 ">
-            <div
-              className="flex items-center justify-center w-full"
-              onDragOver={handleDragOver}
-              onDrop={handleDrop}
-            >
+          <div className="w-full p-4">
+            <div className="flex items-center justify-center w-full">
               <label
                 htmlFor="dropzone-file"
                 className="flex flex-col items-center justify-center min-w-full h-40 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"

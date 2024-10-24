@@ -1,10 +1,18 @@
-import { useRouter } from 'next/router';
 import React, { useState, useEffect } from 'react';
-import { FaArrowUp } from 'react-icons/fa';
+import { useRouter } from 'next/router';
+import { FaArrowUp, FaBookmark, FaRegBookmark } from 'react-icons/fa';
 import Cookies from 'js-cookie';
-import { FaBookmark } from 'react-icons/fa6';
-import { FaRegBookmark } from 'react-icons/fa';
-import { handleFollow } from '../../utils/api';
+import {
+  fetchAuthorInfo,
+  fetchUserProfile,
+  fetchComments,
+  handleFollow,
+  toggleFavorite,
+  addComment,
+} from '../../utils/api';
+import { getTimeDifference } from '../../utils/helper';
+import Loading from './loading';
+import LoginModal from './loginModal';
 
 const CommentModal = ({ isOpen, onClose, image, user }) => {
   const [comments, setComments] = useState([]);
@@ -13,95 +21,20 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
   const [isFavorite, setIsFavorite] = useState(false);
   const [userProfile, setUserProfile] = useState(null);
   const [authorInfo, setAuthorInfo] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [openModal, setOpenModal] = useState(false);
   const router = useRouter();
-  // console.log(image)
-  console.log(authorInfo);
+
+  const toggleModal = () => {
+    setOpenModal(!openModal);
+  };
+
   useEffect(() => {
     if (isOpen && image?.author) {
-      fetchAuthorInfo(image.author); // เรียกใช้ฟังก์ชันเพื่อดึงข้อมูลของผู้เขียน
-      fetchComments();
+      fetchAuthorInfo(image.author).then((data) => setAuthorInfo(data));
+      fetchComments(image.id).then((data) => setComments(data));
     }
   }, [isOpen, image]);
-
-  const fetchAuthorInfo = async (authorUsername) => {
-    try {
-      const response = await fetch('/api/getAuthorInfo', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ username: authorUsername }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setAuthorInfo(data.data[0]);
-        // ทำบางอย่างกับข้อมูลที่ได้ เช่น แสดงข้อมูลผู้เขียน
-        console.log('Author Info:', data);
-      } else {
-        console.error('Failed to fetch author info');
-      }
-    } catch (error) {
-      console.error('Error fetching author info:', error);
-    }
-  };
-
-  const fetchUserProfile = async (username) => {
-    try {
-      const response = await fetch('/api/getUserProfile', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ username }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setUserProfile(data.data[0]);
-      } else {
-        console.error('Failed to fetch user profile');
-      }
-    } catch (error) {
-      console.error('Error fetching user profile:', error);
-    }
-  };
-
-  const fetchComments = async () => {
-    try {
-      const response = await fetch('/api/getComments', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ post_id: image?.id }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setComments(data);
-      } else {
-        console.error('Failed to fetch comments');
-      }
-    } catch (error) {
-      console.error('Error fetching comments:', error);
-    }
-  };
-
-  const getTimeDifference = (post_date) => {
-    const postDateTime = new Date(post_date.seconds * 1000);
-    const currentDateTime = new Date();
-    const timeDiff = currentDateTime - postDateTime;
-
-    const minutes = Math.floor(timeDiff / (1000 * 60));
-    const hours = Math.floor(timeDiff / (1000 * 60 * 60));
-    const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
-
-    if (days > 0) return `${days} d ago`;
-    if (hours > 0) return `${hours} h ago`;
-    if (minutes > 0) return `${minutes} m ago`;
-    return 'Just now';
-  };
 
   useEffect(() => {
     const checkIfFollowingAndFavorite = async () => {
@@ -109,15 +42,16 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
       const parsedUser = cookieUser ? JSON.parse(cookieUser) : null;
 
       if (parsedUser?.username) {
-        await fetchUserProfile(parsedUser.username);
+        const profile = await fetchUserProfile(parsedUser.username);
+        setUserProfile(profile);
 
-        if (userProfile?.following?.includes(image?.author)) {
+        if (profile?.following?.includes(image?.author)) {
           setIsFollowing(true);
         } else {
           setIsFollowing(false);
         }
 
-        if (userProfile?.favorites?.includes(image?.id)) {
+        if (profile?.favorites?.includes(image?.id)) {
           setIsFavorite(true);
         } else {
           setIsFavorite(false);
@@ -127,87 +61,62 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
 
     if (isOpen && image?.author) {
       checkIfFollowingAndFavorite();
-      fetchComments();
+      fetchComments(image.id);
     }
-  }, [isOpen, image, userProfile]);
+  }, [isOpen, image]);
 
-  const handleCommentChange = (e) => {
-    setNewComment(e.target.value);
-  };
+  const handleCommentChange = (e) => setNewComment(e.target.value);
 
   const handleAddComment = async () => {
-    if (newComment.trim() !== '') {
-      try {
-        const response = await fetch('/api/comment', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            post_id: image?.id,
-            username: user?.username || 'Anonymous',
-            comment_text: newComment,
-          }),
-        });
+    if (!userProfile) {
+      setOpenModal(true);
+      return; // ป้องกันไม่ให้สามารถคอมเมนต์ได้หากไม่ได้ล็อกอิน
+    }
 
-        if (response.ok) {
-          const result = await response.json();
-          setComments([
-            ...comments,
-            {
-              comment_text: newComment,
-              username: user?.username || 'Anonymous',
-            },
-          ]);
-          setNewComment('');
-        } else {
-          console.error('Failed to add comment');
-        }
-      } catch (error) {
-        console.error('Error while adding comment:', error);
+    if (newComment.trim() !== '') {
+      const success = await addComment(
+        image?.id,
+        user?.username || 'Anonymous',
+        newComment
+      );
+      if (success) {
+        setComments([
+          ...comments,
+          { comment_text: newComment, username: user?.username || 'Anonymous' },
+        ]);
+        setNewComment('');
       }
     }
   };
 
   const handleFollowClick = async () => {
-    if (user && image?.author) {
-      if (user.username === image.author) {
-        alert('คุณไม่สามารถติดตามตัวเองได้');
-        return;
-      }
-
+    if (user && image?.author && user.username !== image.author) {
       const success = await handleFollow(user.username, image.author);
       if (success) {
         setIsFollowing(!isFollowing);
       }
+    } else {
+      alert('You cannot follow yourself');
     }
   };
 
   const handleFavoriteClick = async () => {
-    try {
-      const response = await fetch('/api/toggleFavorite', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: user?.username,
-          postId: image?.id,
-        }),
-      });
-
-      if (response.ok) {
-        setIsFavorite(!isFavorite);
-      } else {
-        console.error('Failed to toggle favorite');
-      }
-    } catch (error) {
-      console.error('Error:', error);
+    setLoading(true);
+    const success = await toggleFavorite(user?.username, image?.id);
+    if (success) {
+      setIsFavorite(!isFavorite);
+      setLoading(false);
     }
   };
 
-  const handleAuthorClick = () => {
+  const handleAuthorClick = () =>
     router.push({ pathname: '../author', query: { author: image?.author } });
+
+  // Function to handle closing the modal and resetting the comment
+  const handleClose = () => {
+    setNewComment(''); // ล้างค่า newComment
+    setComments([]); // ล้างค่า comments
+    onClose(); // เรียก onClose เพื่อปิด modal
   };
 
   if (!isOpen) return null;
@@ -215,25 +124,40 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
   return (
     <>
       <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
-        <div className="bg-white min-w-[600px] h-3/4 flex rounded-lg">
+        <div className="bg-white min-w-[600px] h-3/4 flex rounded-lg relative">
           <div className="flex h-full w-full">
-            <div className="bg-black w-1/2 h-full items-center flex justify-center ">
+            {/* รูปภาพ และกำหนดให้ความสูงของรูปภาพเต็ม 100% */}
+            <div className="bg-black w-1/2 h-full flex items-center justify-center rounded-l-lg">
               <img
                 src={image?.image_url}
-                className="min-w-[300px] w-full h-auto max-h-full object-contain"
-                alt="Post Image" // เพิ่ม alt เพื่อการเข้าถึง
+                className="min-w-[300px] w-full h-full max-h-full object-contain"
+                alt="Post Image"
               />
             </div>
-            <div className="bg-black w-1/2 h-full flex flex-col rounded-r-lg">
-              <div className="flex justify-between items-center text-sm text-white p-4">
+
+            {/* ส่วนคอมเมนต์ */}
+            <div className="bg-white w-1/2 h-full flex flex-col rounded-r-lg relative">
+              {/* ปุ่มปิด (กากบาท) ที่อยู่ขวาบน */}
+              <button
+                onClick={handleClose}
+                className="absolute top-2 right-4 text-black text-lg"
+              >
+                ✕
+              </button>
+
+              {/* ส่วนหัวของคอมเมนต์ */}
+              <div className="flex justify-between items-center text-sm text-black p-4">
                 <div className="flex items-center">
                   <div
-                    className="ml-1 text-2xl font-bold cursor-pointer flex "
+                    className="ml-1 text-2xl font-bold cursor-pointer flex"
                     onClick={handleAuthorClick}
                   >
                     <img
-                      className="w-12 h-12 rounded-full object-cover"
-                      src={authorInfo?.profile_image}
+                      className="w-12 h-12 rounded-full border-gray-300 border-2 object-cover"
+                      src={
+                        authorInfo?.profile_image ||
+                        'https://static.vecteezy.com/system/resources/thumbnails/020/911/730/small_2x/profile-icon-avatar-icon-user-icon-person-icon-free-png.png'
+                      }
                       alt="Author Profile"
                     />
                     <div className="flex items-center">
@@ -252,14 +176,13 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
                     </button>
                   )}
                 </div>
-                <div className="flex space-x-2">
-                  <button onClick={onClose} className="text-white">
-                    ✕
-                  </button>
-                </div>
               </div>
-              <div className="text-white ml-5 text-xl">{image?.title}</div>
-              <div className="text-white ml-5 text-lg">{image?.content}</div>
+
+              {/* ชื่อและเนื้อหาของภาพ */}
+              <div className="text-black ml-5 text-xl">{image?.title}</div>
+              <div className="text-black ml-5 text-lg">{image?.content}</div>
+
+              {/* คอมเมนต์ */}
               <div className="flex-1 overflow-y-scroll p-4 scrollbar-hide">
                 {comments.map((comment, index) => (
                   <div key={index} className="flex items-center mb-4">
@@ -268,15 +191,17 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
                       alt="avatar"
                       className="w-8 h-8 rounded-full mr-2"
                     />
-                    <span className="text-white font-bold">
+                    <span className="text-black font-bold">
                       {comment.username}
                     </span>
-                    <span className="text-white ml-2">
+                    <span className="text-black ml-2">
                       {comment.comment_text}
                     </span>
                   </div>
                 ))}
               </div>
+
+              {/* Input และปุ่มเพิ่มคอมเมนต์ */}
               <div className="flex items-center p-4 h-18">
                 <input
                   type="text"
@@ -301,11 +226,13 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
                 >
                   <FaArrowUp size={22} />
                 </button>
+                <Loading isLoading={loading} />
               </div>
             </div>
           </div>
         </div>
       </div>
+      <LoginModal isOpen={openModal} onClose={toggleModal} />
     </>
   );
 };

@@ -7,6 +7,7 @@ import Cookies from 'js-cookie';
 import LoginModal from './components/loginModal';
 import CommentModal from './components/commentModal';
 import SearchBar from './components/searchbar';
+import Loading from './components/loading';
 
 const MyFavPosts = () => {
   const router = useRouter();
@@ -16,6 +17,7 @@ const MyFavPosts = () => {
   const [openModalComment, setOpenModalComment] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [authorInfo, setAuthorInfo] = useState([]);
+  const [loading, setLoading] = useState(true); // เริ่มต้นเป็น true
 
   const toggleModal = () => {
     setOpenModal(!openModal);
@@ -54,6 +56,10 @@ const MyFavPosts = () => {
         }
       } catch (error) {
         console.error('Error fetching user profile:', error);
+      } finally {
+        setTimeout(() => {
+          setLoading(false);
+        }, 700);
       }
     };
 
@@ -100,13 +106,12 @@ const MyFavPosts = () => {
   };
 
   return (
-    <div>
+    <div className="bg-[url('/image/paper_texture.jpg')] bg-cover bg-no-repeat min-h-screen font-kimchi">
       {/* Header */}
       <div className="bg-black text-white flex justify-between items-center p-4 sticky top-0 z-10">
         <button
           onClick={() => router.push('./home')}
           className="mx-5 text-5xl font-bold"
-          style={{ fontFamily: "'Indie Flower', cursive" }}
         >
           ARTBANBAN
         </button>
@@ -202,6 +207,7 @@ const MyFavPosts = () => {
         image={images[selectedImageIndex]}
         user={user}
       />
+      <Loading isLoading={loading} />
     </div>
   );
 };

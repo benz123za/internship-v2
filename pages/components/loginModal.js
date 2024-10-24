@@ -17,7 +17,7 @@ const LoginModal = ({ isOpen, onClose }) => {
             <div className="relative bg-white rounded-lg shadow dark:bg-gray-700">
               <button
                 type="button"
-                className="absolute top-3 right-2.5 text-gray-400 bg-transparent text-sm w-8 h-8 inline-flex justify-center items-center transform transition-transform duration-200 hover:scale-105"
+                className="absolute top-3 right-2.5 text-gray-400 bg-transparent w-8 h-8 inline-flex justify-center items-center transform transition-transform duration-200 hover:scale-105"
                 onClick={onClose}
               >
                 <svg
@@ -38,15 +38,13 @@ const LoginModal = ({ isOpen, onClose }) => {
                 <span className="sr-only">Close modal</span>
               </button>
               <div className="p-4 md:p-5 text-center">
-                <h3 className="mb-5 text-lg font-normal text-black">
-                  เพื่อโพสต์เนื้อหา คุณต้องเข้าสู่ระบบ
-                </h3>
-                <p className="mb-5 text-sm text-gray-400">
+                <h3 className="mb-5 font-normal text-black">โปรดเข้าสู่ระบบ</h3>
+                <p className="mb-5 text-gray-400">
                   กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ
                 </p>
                 <button
                   type="button"
-                  className="text-white bg-black font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center transform transition-transform duration-200 hover:scale-105"
+                  className="text-white bg-black font-medium rounded-lg inline-flex items-center px-5 py-2.5 text-center transform transition-transform duration-200 hover:scale-105"
                   onClick={() => {
                     router.push('./login');
                     onClose(); // ปิด modal หลังจากยืนยัน
@@ -56,7 +54,7 @@ const LoginModal = ({ isOpen, onClose }) => {
                 </button>
                 <button
                   type="button"
-                  className="py-2.5 px-5 ms-3 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 transform transition-transform duration-200 hover:scale-105"
+                  className="py-2.5 px-5 ms-3 font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 transform transition-transform duration-200 hover:scale-105"
                   onClick={onClose}
                 >
                   ยกเลิก

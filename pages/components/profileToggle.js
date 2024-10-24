@@ -3,14 +3,17 @@ import Cookies from 'js-cookie';
 import { useRouter } from 'next/router';
 import EditProfile from './editProfile';
 import { fetchUserProfile } from '../../utils/api'; // Import fetchUserProfile
+import { FaUser } from 'react-icons/fa';
+import { FaBookmark } from 'react-icons/fa6';
+import { IoLogOutSharp } from 'react-icons/io5';
 
-const ProfileToggle = () => {
+const ProfileToggle = ({ email }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false); // State to control EditProfile visibility
   const [user, setUser] = useState(null);
   const navRef = useRef(null);
   const router = useRouter();
-
+console.log(email)
   // ฟังก์ชันเพื่อสลับการแสดง nav เมื่อคลิกปุ่ม
   const handleToggle = () => {
     setIsOpen(!isOpen);
@@ -27,17 +30,24 @@ const ProfileToggle = () => {
   // ดึงข้อมูลโปรไฟล์ของผู้ใช้
   useEffect(() => {
     const fetchProfile = async () => {
-      const cookieUser = Cookies.get('user');
-      if (cookieUser) {
-        const parsedUser = JSON.parse(cookieUser);
-        // ใช้ username เพื่อดึงข้อมูลโปรไฟล์จากเซิร์ฟเวอร์
-        const userProfile = await fetchUserProfile(parsedUser.username);
+      // หากมี email ใน props จะใช้ email แทน username
+      if (email) {
+        // ใช้ email เพื่อดึงข้อมูลโปรไฟล์จากเซิร์ฟเวอร์
+        const userProfile = await fetchUserProfile(email, 'email'); // ส่ง email และบอกว่าใช้ email
         setUser(userProfile); // ตั้งค่าข้อมูลโปรไฟล์ที่ได้จาก fetchUserProfile
+      } else {
+        const cookieUser = Cookies.get('user');
+        if (cookieUser) {
+          const parsedUser = JSON.parse(cookieUser);
+          // ใช้ username เพื่อดึงข้อมูลโปรไฟล์จากเซิร์ฟเวอร์
+          const userProfile = await fetchUserProfile(parsedUser.username);
+          setUser(userProfile); // ตั้งค่าข้อมูลโปรไฟล์ที่ได้จาก fetchUserProfile
+        }
       }
     };
 
     fetchProfile();
-  }, []);
+  }, [email]);
 
   // ฟังก์ชันเพื่อปิด nav เมื่อคลิกนอก nav
   const handleClickOutside = (event) => {
@@ -90,7 +100,7 @@ const ProfileToggle = () => {
           isOpen ? 'translate-x-0' : 'translate-x-full'
         } transition-transform duration-300 ease-in-out`}
       >
-        <div className="p-4">
+        <div className="pl-4 pr-4 pt-4 h-full flex flex-col">
           <button
             onClick={handleToggle}
             className="px-4 py-2 mb-4 cursor-pointer bg-black text-white rounded-md"
@@ -101,7 +111,8 @@ const ProfileToggle = () => {
             onClick={handleMyProfile}
             className="px-4 py-2 text-black hover:bg-gray-100 w-full items-start flex"
           >
-            My Profile
+            <FaUser size={20} />
+            &nbsp;&nbsp;&nbsp;Profile
           </button>
           <button
             onClick={() => {
@@ -109,14 +120,35 @@ const ProfileToggle = () => {
             }}
             className="px-4 py-2 text-black hover:bg-gray-100 w-full items-start flex"
           >
-            My Favorite
+            <FaBookmark size={20} />
+            &nbsp;&nbsp;&nbsp;Favorites
           </button>
           <button
             onClick={handleLogout}
-            className="block w-full text-left px-4 py-2 text-black hover:bg-gray-100"
+            className="flex w-full text-left px-4 py-2 text-black hover:bg-gray-100"
           >
-            Logout
+            <IoLogOutSharp size={30} />
+            &nbsp;Logout
           </button>
+
+          {/* ใช้ flex-grow เพื่อทำให้ GIF อยู่ที่ด้านล่างสุด */}
+          <div className="flex-grow"></div>
+
+          {/* แสดง GIF ด้านล่างสุด */}
+          <div className="flex justify-center">
+            <img
+              src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExbnB4Z2ZtdW94ZmduajdyeGs1ZmJmYzBvOXA0dGprc3pleHZjMnp2biZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/1etqTAkdpj0rkmknu5/giphy.webp"
+              alt="Profile GIF"
+              className="w-40 h-40 object-cover"
+            />
+          </div>
+          <div className="flex justify-center">
+            <img
+              src="https://i.pinimg.com/originals/8f/78/13/8f78137556d62e751196bba11859af20.gif"
+              alt="Profile GIF"
+              className="w-40 h-40 object-cover"
+            />
+          </div>
         </div>
       </div>
 

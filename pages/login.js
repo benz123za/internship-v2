@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import React, { useState } from 'react';
 import Cookies from 'js-cookie'; // นำเข้า js-cookie
+import LoginWithGoogle from './components/loginWithGoogle';
 
 const Login = () => {
   const [checked, setChecked] = useState(false);
@@ -9,7 +10,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const router = useRouter();
 
-  // ฟังก์ชันสำหรับเรียก API Login
+  // ฟังก์ชันสำหรับเรียก API Login แบบปกติ
   const handleLogin = async (e) => {
     e.preventDefault(); // ป้องกันการรีเฟรชหน้า
 
@@ -33,8 +34,12 @@ const Login = () => {
       if (response.ok) {
         // หากเข้าสู่ระบบสำเร็จ
         console.log('เข้าสู่ระบบสำเร็จ:', result);
-        Cookies.set('user', JSON.stringify(result.user), { expires: 30 }); // เก็บข้อมูลใน cookie
-        router.push('./');
+        if (checked) {
+          Cookies.set('user', JSON.stringify(result.user), { expires: 30 }); // เก็บข้อมูลใน cookies
+        } else {
+          Cookies.set('user', JSON.stringify(result.user)); // ไม่ระบุวันหมดอายุ
+        }
+        router.back();
       } else {
         // หากเข้าสู่ระบบไม่สำเร็จ
         console.error('Error:', result.error);
@@ -51,64 +56,54 @@ const Login = () => {
   };
 
   return (
-    <div className="flex justify-center items-center h-screen font-caveat">
+    <div className="flex justify-center items-center h-screen bg-gray-100 font-kimchi">
       <Head>
         <title>Login Page</title>
       </Head>
-      <div className="flex grid-cols-2 w-screen">
-        <div className="flex w-full">dssdfsf</div>
-        <div className="flex w-full flex-col justify-center items-center">
-          <img
-            src="/image/login.png"
-            alt="Description of the image"
-            className="mb-5 w-56 h-auto"
-          />
+      <div className="bg-white p-8 rounded-lg shadow-md w-96">
+        <h1 className="text-4xl font-bold text-center mb-6">
+          Login to ARTBANBAN
+        </h1>
 
-          <div className="bg-white p-5 w-80 flex justify-center">
-            <form
-              className="flex flex-col justify-center"
-              onSubmit={handleLogin}
+        <LoginWithGoogle />
+
+        <form onSubmit={handleLogin} className="flex flex-col">
+          <input
+            type="text"
+            placeholder="Username"
+            className="border-2 border-gray-300 p-2 mb-3 text-lg rounded-md"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            className="border-2 border-gray-300 p-2 mb-3 text-lg rounded-md"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <label className="flex items-center mb-4">
+            <div
+              onClick={toggleChecked}
+              className={`w-10 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-300 ${
+                checked ? 'bg-green-500' : 'bg-gray-300'
+              }`}
             >
-              <input
-                type="text"
-                placeholder="Username"
-                className="border-6 border-white p-2 mb-3 text-lg rounded-md bg-white bg-cover"
-                style={{ backgroundImage: "url('/image/input.png')" }}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-              />
-              <input
-                type="password"
-                placeholder="Password"
-                className="border-6 border-white p-2 mb-3 text-lg rounded-md bg-white bg-cover"
-                style={{ backgroundImage: "url('/image/input.png')" }}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <button
-                type="button"
-                onClick={toggleChecked}
-                className="appearance-none w-6 h-6 bg-cover"
-                style={{
-                  backgroundImage: checked
-                    ? "url('/image/checked.png')"
-                    : "url('/image/check.png')",
-                  backgroundSize: 'contain',
-                  backgroundPosition: 'center',
-                  backgroundRepeat: 'no-repeat',
-                  border: 'none',
-                  outline: 'none',
-                }}
-              />
-              <button
-                type="submit"
-                className="border-2 border-black bg-transparent p-2 text-lg rounded-md hover:bg-gray-200"
-              >
-                Login
-              </button>
-            </form>
-          </div>
-        </div>
+              <div
+                className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
+                  checked ? 'translate-x-4' : ''
+                }`}
+              ></div>
+            </div>
+            <span className="text-sm ml-3">Remember Me</span>
+          </label>
+          <button
+            type="submit"
+            className="bg-blue-500 text-white p-2 text-lg rounded-md hover:bg-blue-600"
+          >
+            Login
+          </button>
+        </form>
       </div>
     </div>
   );

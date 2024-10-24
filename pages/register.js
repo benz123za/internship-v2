@@ -44,12 +44,13 @@ const RegisterPage = () => {
   };
 
   return (
-    <div className="flex justify-center items-center h-screen">
+    <div className="flex justify-center items-center h-screen font-kimchi text-2xl">
+      {/* เพิ่ม class text-2xl ที่ container หลัก */}
       <form
         onSubmit={handleRegister}
         className="bg-white p-6 rounded-lg shadow-md"
       >
-        <h2 className="text-2xl font-bold mb-4">Register</h2>
+        <h2 className="font-bold mb-4 text-4xl">Register</h2>
 
         {errorMessage && <p className="text-red-500 mb-4">{errorMessage}</p>}
         {successMessage && (
@@ -57,7 +58,7 @@ const RegisterPage = () => {
         )}
 
         <div className="mb-4">
-          <label htmlFor="username" className="block text-sm font-bold mb-2">
+          <label htmlFor="username" className="block font-bold mb-2">
             Username:
           </label>
           <input
@@ -71,7 +72,7 @@ const RegisterPage = () => {
         </div>
 
         <div className="mb-4">
-          <label htmlFor="email" className="block text-sm font-bold mb-2">
+          <label htmlFor="email" className="block font-bold mb-2">
             Email:
           </label>
           <input
@@ -85,7 +86,7 @@ const RegisterPage = () => {
         </div>
 
         <div className="mb-4">
-          <label htmlFor="password" className="block text-sm font-bold mb-2">
+          <label htmlFor="password" className="block font-bold mb-2">
             Password:
           </label>
           <input

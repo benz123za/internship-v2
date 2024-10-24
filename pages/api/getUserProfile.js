@@ -8,19 +8,25 @@ export default async function handler(req, res) {
     return res.status(405).end(`Method ${req.method} Not Allowed`);
   }
 
-  // ตรวจสอบว่าใน body ของ request มี username มาหรือไม่
-  const { username } = req.body;
-  if (!username) {
-    return res.status(400).json({ error: 'โปรดระบุ username' });
+  // ตรวจสอบว่าใน body ของ request มี username หรือ email มาหรือไม่
+  const { username, email } = req.body;
+
+  if (!username && !email) {
+    return res.status(400).json({ error: 'โปรดระบุ username หรือ email' });
   }
 
   try {
-    // สร้าง query สำหรับดึงข้อมูลจากคอลเลกชัน 'users' โดยกรองตาม username
+    // สร้าง query สำหรับดึงข้อมูลจากคอลเลกชัน 'users'
     const usersRef = collection(db, 'users');
-    const q = query(
-      usersRef,
-      where('username', '==', username) // กรองเฉพาะที่ username ตรงกับ username
-    );
+    let q;
+
+    if (username) {
+      // กรองเฉพาะที่ username ตรงกับ username
+      q = query(usersRef, where('username', '==', username));
+    } else if (email) {
+      // กรองเฉพาะที่ email ตรงกับ email
+      q = query(usersRef, where('email', '==', email));
+    }
 
     // ดึงข้อมูลจาก Firestore
     const querySnapshot = await getDocs(q);

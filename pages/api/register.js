@@ -1,5 +1,5 @@
 import { db } from '../../lib/db';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import { collection, addDoc, query, where, getDocs } from 'firebase/firestore'; // Firebase Firestore methods
 
 export default async function handler(req, res) {

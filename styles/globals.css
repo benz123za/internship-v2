@@ -5,3 +5,16 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+    font-family: 'Ludicrous';
+    src: url('/fonts/Ludicrous.ttf') format('truetype');
+  }
+  
+@font-face {
+    font-family: 'Ludicrous-Stencil';
+    src: url('/fonts/Ludicrous-Stencil.ttf') format('truetype');
+  }
+  @font-face {
+    font-family: 'Kimchi-bold';
+    src: url('/fonts/TCS4-Kimchi-Bold.ttf') format('truetype');
+  }

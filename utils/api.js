@@ -23,14 +23,14 @@ export const fetchAuthorInfo = async (username) => {
 };
 
 // ฟังก์ชันดึงข้อมูลโปรไฟล์ผู้ใช้
-export const fetchUserProfile = async (username) => {
+export const fetchUserProfile = async (value, type = 'username') => {
   try {
     const response = await fetch('/api/getUserProfile', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ username }),
+      body: JSON.stringify({ [type]: value }), // ส่ง value โดยใช้ type เป็น key (username หรือ email)
     });
 
     const result = await response.json();
@@ -94,6 +94,66 @@ export const handleFollow = async (username, target, isFollowing) => {
     }
   } catch (error) {
     console.error('Error handling follow/unfollow:', error);
+    return false;
+  }
+};
+
+export const fetchComments = async (postId) => {
+  try {
+    const response = await fetch('/api/getComments', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ post_id: postId }),
+    });
+
+    if (response.ok) {
+      return await response.json();
+    } else {
+      console.error('Failed to fetch comments');
+      return [];
+    }
+  } catch (error) {
+    console.error('Error fetching comments:', error);
+    return [];
+  }
+};
+
+export const toggleFavorite = async (username, postId) => {
+  try {
+    const response = await fetch('/api/toggleFavorite', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ username, postId }),
+    });
+
+    return response.ok;
+  } catch (error) {
+    console.error('Error while toggling favorite:', error);
+    return false;
+  }
+};
+
+export const addComment = async (postId, username, commentText) => {
+  try {
+    const response = await fetch('/api/comment', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        post_id: postId,
+        username,
+        comment_text: commentText,
+      }),
+    });
+
+    return response.ok;
+  } catch (error) {
+    console.error('Error while adding comment:', error);
     return false;
   }
 };
