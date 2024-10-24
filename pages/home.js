@@ -80,7 +80,7 @@ const Home = () => {
     <div >
       <div className="bg-black text-white flex justify-between items-center p-4">
         <button
-          onClick={() => router.push('./')}
+          onClick={() => router.push('./home')}
           className="mx-5 text-5xl font-bold"
           style={{ fontFamily: "'Indie Flower', cursive" }}
         >

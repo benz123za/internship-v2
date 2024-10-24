@@ -6,6 +6,16 @@ import { HiPlus } from 'react-icons/hi';
 import { Button } from 'flowbite-react';
 import Cookies from 'js-cookie';
 
+// Import ฟังก์ชันจากไฟล์ api.js
+import {
+  fetchAuthorInfo,
+  fetchUserProfile,
+  fetchAuthorPosts,
+  handleFollow,
+} from '../utils/api';
+import CommentModal from './components/commentModal';
+import EditProfile from './components/editProfile';
+
 const Author = () => {
   const [images, setImages] = useState([]); // สำหรับเก็บข้อมูลโพสต์
   const [authorInfo, setAuthorInfo] = useState({}); // เก็บข้อมูลผู้ใช้เป็น object
@@ -14,10 +24,35 @@ const Author = () => {
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null); // สถานะใหม่เพื่อเก็บข้อมูลโปรไฟล์
   const [isFollowing, setIsFollowing] = useState(false); // เพิ่มสถานะติดตาม
-
+  const [openModalComment, setOpenModalComment] = useState(false);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(null); // สถานะสำหรับเก็บ index ของรูปที่ถูกคลิก
+  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const router = useRouter();
+
   const toggleModal = () => {
     setOpenModal(!openModal);
+  };
+
+  const handleEditProfileClick = () => {
+    setIsEditProfileOpen(true); // เปิด modal
+  };
+
+  const handleProfileUpdate = (newUsername) => {
+    console.log('Updated username:', newUsername);
+
+    // เปลี่ยนเส้นทางไปยัง path ใหม่
+    router.push(`/author?author=${newUsername}`).then(() => {
+      // รีเฟรชหน้าเมื่อการเปลี่ยนเส้นทางเสร็จสิ้น
+      router.reload();
+    });
+  };
+  const handleImageClick = (index) => {
+    setSelectedImageIndex(index); // ตั้งค่า index ของรูปที่ถูกคลิก
+    setOpenModalComment(true);
+  };
+
+  const toggleModalComment = () => {
+    setOpenModalComment(!openModalComment);
   };
 
   useEffect(() => {
@@ -30,73 +65,27 @@ const Author = () => {
         const { author: authorFromUrl } = router.query;
         if (!authorFromUrl) return;
 
-        // 1. ดึงข้อมูลผู้ใช้จาก API getAuthorInfo โดยใช้ author จาก URL
-        const userResponse = await fetch('/api/getAuthorInfo', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ username: authorFromUrl }), // ส่ง author ผ่าน body
-        });
-
-        const userResult = await userResponse.json();
-
-        if (userResponse.ok) {
-          setAuthorInfo(userResult.data[0] || {}); // ตั้งค่าข้อมูล author เป็น object หรือว่างเปล่า
-        } else {
-          console.error('Error fetching user data:', userResult.error);
-        }
+        // 1. ดึงข้อมูลผู้ใช้จาก API
+        const authorInfoData = await fetchAuthorInfo(authorFromUrl);
+        setAuthorInfo(authorInfoData);
 
         // 2. ดึงข้อมูลโปรไฟล์ของ user
         if (parsedUser?.username) {
-          const userProfileResponse = await fetch('/api/getUserProfile', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ username: parsedUser.username }),
-          });
+          const userProfileData = await fetchUserProfile(parsedUser.username);
+          setUserProfile(userProfileData);
 
-          const userProfileResult = await userProfileResponse.json();
-
-          if (userProfileResponse.ok) {
-            setUserProfile(userProfileResult.data[0] || {}); // ตั้งค่าข้อมูล userProfile เป็น object หรือว่างเปล่า
-
-            // ตรวจสอบว่าผู้ใช้กำลังติดตาม authorInfo อยู่หรือไม่
-            if (
-              userProfileResult.data[0]?.following?.includes(
-                userResult.data[0]?.username
-              )
-            ) {
-              setIsFollowing(true);
-            } else {
-              setIsFollowing(false);
-            }
+          // ตรวจสอบว่าผู้ใช้กำลังติดตาม authorInfo อยู่หรือไม่
+          if (userProfileData?.following?.includes(authorInfoData?.username)) {
+            setIsFollowing(true);
           } else {
-            console.error(
-              'Error fetching user profile:',
-              userProfileResult.error
-            );
+            setIsFollowing(false);
           }
         }
 
-        // 3. เมื่อดึงข้อมูลผู้ใช้และสถานะติดตามเสร็จแล้ว ค่อยดึงข้อมูลโพสต์
-        const postResponse = await fetch('/api/getAuthorPost', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ author: authorFromUrl }), // ส่ง author ผ่าน body
-        });
-
-        const postResult = await postResponse.json();
-
-        if (postResponse.ok) {
-          setImages(postResult.data); // ตั้งค่าข้อมูลโพสต์ที่ได้จาก API
-          setPostCount(postResult.data.length); // นับจำนวนโพสต์จากความยาวของ array
-        } else {
-          console.error('Error fetching posts:', postResult.error);
-        }
+        // 3. ดึงข้อมูลโพสต์ของผู้ใช้
+        const posts = await fetchAuthorPosts(authorFromUrl);
+        setImages(posts);
+        setPostCount(posts.length);
       } catch (error) {
         console.error('Error fetching data:', error);
         alert('An error occurred while fetching data.');
@@ -109,27 +98,16 @@ const Author = () => {
   }, [router.query]);
 
   // ฟังก์ชันกดติดตาม/เลิกติดตาม
-  const handleFollow = async () => {
-    try {
-      const followResponse = await fetch('/api/followAndUnfollow', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: user?.username,
-          target: authorInfo?.username,
-        }),
-      });
-
-      const followResult = await followResponse.json();
-      if (followResponse.ok) {
+  const handleFollowClick = async () => {
+    if (user && authorInfo?.username) {
+      const success = await handleFollow(user.username, authorInfo.username);
+      if (success) {
         setIsFollowing(!isFollowing); // สลับสถานะติดตาม
-      } else {
-        console.error('Error:', followResult.error);
+
+        // Fetch ข้อมูล authorInfo ใหม่หลังจากกดติดตาม/เลิกติดตาม
+        const updatedAuthorInfo = await fetchAuthorInfo(authorInfo.username);
+        setAuthorInfo(updatedAuthorInfo);
       }
-    } catch (error) {
-      console.error('Error processing follow/unfollow:', error);
     }
   };
 
@@ -146,7 +124,7 @@ const Author = () => {
       <div className="bg-white text-black min-h-screen w-sc">
         <div className="bg-black text-white flex justify-between items-center p-4">
           <button
-            onClick={() => router.push('./')}
+            onClick={() => router.push('./home')}
             className="mx-5 text-5xl font-bold"
             style={{ fontFamily: "'Indie Flower', cursive" }}
           >
@@ -193,16 +171,25 @@ const Author = () => {
                 <h1 className="text-2xl font-bold pb-2">
                   {authorInfo.username || 'ไม่มีข้อมูล'}
                 </h1>
-                <button
-                  className={`px-4 py-2 rounded-lg ml-5 ${
-                    isFollowing
-                      ? 'bg-gray-300 text-black'
-                      : 'bg-blue-500 text-white'
-                  }`}
-                  onClick={handleFollow}
-                >
-                  {isFollowing ? 'เลิกติดตาม' : 'ติดตาม'}
-                </button>
+                {user?.username !== authorInfo?.username ? (
+                  !isFollowing && (
+                    <button
+                      onClick={handleFollowClick}
+                      className="ml-2 text-sm rounded-lg mt-2 text-blue-500"
+                    >
+                      ติดตาม
+                    </button>
+                  )
+                ) : (
+                  <div>
+                    <button
+                      onClick={handleEditProfileClick} // เรียกฟังก์ชันเมื่อกดปุ่ม
+                      className="ml-2 text-sm rounded-lg mt-2 text-blue-500"
+                    >
+                      Edit Profile
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="flex space-x-4 mt-1">
@@ -251,8 +238,19 @@ const Author = () => {
             </div>
           ))}
         </div>
-
+        <CommentModal
+          isOpen={openModalComment}
+          onClose={toggleModalComment}
+          image={images[selectedImageIndex]} // ส่งข้อมูลของรูปที่ถูกเลือกไปยัง CommentModal
+          user={user}
+        />
         <LoginModal isOpen={openModal} onClose={toggleModal} />
+        <EditProfile
+          isOpen={isEditProfileOpen}
+          onClose={() => setIsEditProfileOpen(false)}
+          user={user}
+          onSave={handleProfileUpdate} // ส่งฟังก์ชันที่รับค่า username กลับไป
+        />
       </div>
     </div>
   );

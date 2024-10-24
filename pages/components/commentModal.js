@@ -1,10 +1,13 @@
 import { useRouter } from 'next/router';
 import React, { useState, useEffect } from 'react';
 import { IoPaperPlaneSharp } from 'react-icons/io5';
+import { handleFollow, fetchUserProfile } from '../../utils/api'; // import ฟังก์ชัน follow/unfollow และ fetchUserProfile
+import Cookies from 'js-cookie';
 
 const CommentModal = ({ isOpen, onClose, image, user }) => {
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState('');
+  const [isFollowing, setIsFollowing] = useState(false); // เพิ่มสถานะติดตาม
   const router = useRouter(); // ใช้งาน router
 
   // ฟังก์ชันดึงข้อมูลคอมเมนต์
@@ -47,9 +50,26 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
     return 'Just now'; // ถ้าเวลาผ่านไปน้อยกว่า 1 นาที
   };
 
-  // เรียกใช้ API ดึงข้อมูลคอมเมนต์เมื่อเปิด Modal
+  // เช็คว่าผู้ใช้กำลังติดตาม author อยู่หรือไม่
   useEffect(() => {
-    if (isOpen) {
+    const checkIfFollowing = async () => {
+      const cookieUser = Cookies.get('user');
+      const parsedUser = cookieUser ? JSON.parse(cookieUser) : null;
+
+      if (parsedUser?.username) {
+        const userProfileData = await fetchUserProfile(parsedUser.username);
+
+        // ตรวจสอบว่าผู้ใช้กำลังติดตามผู้เขียนอยู่หรือไม่
+        if (userProfileData?.following?.includes(image?.author)) {
+          setIsFollowing(true);
+        } else {
+          setIsFollowing(false);
+        }
+      }
+    };
+
+    if (isOpen && image?.author) {
+      checkIfFollowing();
       fetchComments();
     }
   }, [isOpen, image]);
@@ -94,6 +114,22 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
     }
   };
 
+  // ฟังก์ชันสำหรับกดติดตาม/เลิกติดตามผู้แต่ง
+  const handleFollowClick = async () => {
+    if (user && image?.author) {
+      // ตรวจสอบว่าผู้ใช้ไม่ใช่ผู้เขียนตัวเอง
+      if (user.username === image.author) {
+        alert('คุณไม่สามารถติดตามตัวเองได้');
+        return;
+      }
+
+      const success = await handleFollow(user.username, image.author);
+      if (success) {
+        setIsFollowing(!isFollowing); // สลับสถานะติดตาม
+      }
+    }
+  };
+
   const handleAuthorClick = () => {
     // ส่งข้อมูล author ไปยังหน้า ../author ผ่าน query string
     router.push({
@@ -127,6 +163,15 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
                   <div className="ml-2 mt-1">
                     {getTimeDifference(image?.post_date)}
                   </div>
+                  {/* ปุ่มติดตาม/เลิกติดตาม */}
+                  {user?.username !== image?.author && !isFollowing && (
+                    <button
+                      onClick={handleFollowClick}
+                      className="ml-2 text-sm rounded-lg mt-2 text-blue-500"
+                    >
+                      ติดตาม
+                    </button>
+                  )}
                 </div>
 
                 {/* ปุ่มปิด Modal */}

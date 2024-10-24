@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-
-const EditProfile = ({ isOpen, onClose, user }) => {
+import Cookies from 'js-cookie';
+import { useRouter } from 'next/router';
+const EditProfile = ({ isOpen, onClose, user, onSave }) => {
   const [username, setUsername] = useState(user?.username || '');
   const [nickname, setNickname] = useState(user?.nickname || '');
   const [password, setPassword] = useState('');
@@ -8,7 +9,7 @@ const EditProfile = ({ isOpen, onClose, user }) => {
   const [imagePreview, setImagePreview] = useState(null); // เก็บ URL สำหรับ preview รูปภาพที่อัปโหลด
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
-
+  const router = useRouter();
   if (!isOpen) return null;
 
   // ฟังก์ชันเพื่อจัดการการเปลี่ยนรูปภาพและแสดง preview
@@ -62,8 +63,24 @@ const EditProfile = ({ isOpen, onClose, user }) => {
         throw new Error('ไม่สามารถอัปเดตโปรไฟล์ได้');
       }
 
+      const result = await response.json(); // รับข้อมูลที่อัปเดตกลับจาก API
       setMessage('อัปเดตโปรไฟล์เรียบร้อยแล้ว!');
-      onClose();
+
+      // อัปเดต cookie ด้วยข้อมูลใหม่
+      const updatedUser = {
+        ...user,
+        username: username, // อัปเดต username ที่แก้ไขใหม่
+        nickname: nickname, // อัปเดต nickname ด้วย
+        // คุณสามารถเพิ่มฟิลด์อื่นๆ ที่ต้องการเก็บใน cookie ได้ที่นี่
+      };
+
+      Cookies.set('user', JSON.stringify(updatedUser)); // อัปเดต cookie
+
+      onClose(); // ปิด modal หลังจากบันทึกเสร็จ
+
+      if (typeof onSave === 'function') {
+        onSave(username); // ส่ง username ที่แก้ไขกลับไปยัง onSave
+      }
     } catch (error) {
       console.error('เกิดข้อผิดพลาดในการอัปเดตโปรไฟล์:', error);
       setMessage('เกิดข้อผิดพลาดในการอัปเดตโปรไฟล์ กรุณาลองใหม่อีกครั้ง');
@@ -119,7 +136,8 @@ const EditProfile = ({ isOpen, onClose, user }) => {
                       />
                     </svg>
                     <p className="mb-2 text-sm text-gray-500">
-                      <span className="font-semibold">Click to upload</span> or drag and drop
+                      <span className="font-semibold">Click to upload</span> or
+                      drag and drop
                     </p>
                     <p className="text-xs text-gray-500">
                       PNG, JPG, GIF (MAX. 800x400px)

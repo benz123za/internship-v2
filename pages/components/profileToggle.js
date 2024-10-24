@@ -1,7 +1,8 @@
+import React, { useState, useEffect, useRef } from 'react';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/router';
-import React, { useState, useEffect, useRef } from 'react';
-import EditProfile from '../editProfile';
+import EditProfile from './editProfile';
+import { fetchUserProfile } from '../../utils/api'; // Import fetchUserProfile
 
 const ProfileToggle = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -15,12 +16,27 @@ const ProfileToggle = () => {
     setIsOpen(!isOpen);
   };
 
+  // ฟังก์ชันสำหรับแสดงโปรไฟล์ผู้ใช้
+  const handleMyProfile = () => {
+    router.push({
+      pathname: '../author',
+      query: { author: user?.username }, // ส่ง author ผ่าน query
+    });
+  };
+
+  // ดึงข้อมูลโปรไฟล์ของผู้ใช้
   useEffect(() => {
-    // ดึงข้อมูลผู้ใช้จาก localStorage เมื่อคอมโพเนนต์ถูกสร้างขึ้น
-    const cookieUser = Cookies.get('user');
-    if (cookieUser) {
-      setUser(JSON.parse(cookieUser)); // ตั้งค่าผู้ใช้ถ้ามีข้อมูลใน localStorage
-    }
+    const fetchProfile = async () => {
+      const cookieUser = Cookies.get('user');
+      if (cookieUser) {
+        const parsedUser = JSON.parse(cookieUser);
+        // ใช้ username เพื่อดึงข้อมูลโปรไฟล์จากเซิร์ฟเวอร์
+        const userProfile = await fetchUserProfile(parsedUser.username);
+        setUser(userProfile); // ตั้งค่าข้อมูลโปรไฟล์ที่ได้จาก fetchUserProfile
+      }
+    };
+
+    fetchProfile();
   }, []);
 
   // ฟังก์ชันเพื่อปิด nav เมื่อคลิกนอก nav
@@ -28,10 +44,6 @@ const ProfileToggle = () => {
     if (navRef.current && !navRef.current.contains(event.target)) {
       setIsOpen(false);
     }
-  };
-
-  const handleEditProfile = () => {
-    setIsEditProfileOpen(true); // Open the EditProfile modal
   };
 
   useEffect(() => {
@@ -60,14 +72,13 @@ const ProfileToggle = () => {
       <button onClick={handleToggle} className="cursor-pointer">
         <div className="flex">
           <img
-            className="rounded-full w-10 h-10"
+            className="rounded-full w-10 h-10 object-cover"
             src={
               user?.profile_image
                 ? user.profile_image
                 : 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png'
             }
           />
-
           <div className="ml-3 mr-5 flex items-center">{user?.username}</div>
         </div>
       </button>
@@ -87,10 +98,10 @@ const ProfileToggle = () => {
             Close
           </button>
           <button
-            onClick={handleEditProfile}
+            onClick={handleMyProfile}
             className="px-4 py-2 text-black hover:bg-gray-100 w-full items-start flex"
           >
-            Edit profile
+            My profile
           </button>
           <a href="#" className="block px-4 py-2 text-black hover:bg-gray-100">
             Link 2
