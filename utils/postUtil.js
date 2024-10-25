@@ -110,4 +110,32 @@ export const handleFileSelection = (e, setFile, setUploadedImageUrl) => {
     setUploadedImageUrl(previewUrl);
   }
 };
-// postUtil.js
+export const handleTagInput = (e, tagInput, tags, setTags, setTagInput) => {
+  if (e.key === 'Enter' && tagInput.trim()) {
+    e.preventDefault();
+    if (!tags.includes(tagInput.trim())) {
+      setTags([...tags, tagInput.trim()]); // เพิ่มแท็กใหม่
+      setTagInput(''); // เคลียร์ช่องใส่แท็กหลังจากเพิ่มแท็กแล้ว
+    }
+  }
+};
+
+// ฟังก์ชันสำหรับลบแท็ก
+export const removeTag = (tag, tags, setTags) => {
+  const filteredTags = tags.filter((t) => t !== tag); // กรองแท็กที่ต้องการลบออก
+  setTags(filteredTags); // อัปเดตแท็กใหม่หลังจากลบ
+};
+export const handleDrop = (e, setFile, setUploadedImageUrl) => {
+  e.preventDefault();
+  const droppedFile = e.dataTransfer.files[0]; // ดึงไฟล์ที่ถูก drop
+  if (droppedFile) {
+    setFile(droppedFile);
+
+    // สำหรับการแสดงภาพที่อัปโหลด (ถ้าเป็นไฟล์รูปภาพ)
+    const reader = new FileReader();
+    reader.onload = () => {
+      setUploadedImageUrl(reader.result); // ตั้งค่า URL ของภาพที่อัปโหลด
+    };
+    reader.readAsDataURL(droppedFile);
+  }
+};
