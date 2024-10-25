@@ -24,13 +24,15 @@ export const fetchAuthorInfo = async (username) => {
 
 // ฟังก์ชันดึงข้อมูลโปรไฟล์ผู้ใช้
 export const fetchUserProfile = async (value, type = 'username') => {
+  const requestBody = { [type]: value }; // ใช้ type และ value ที่กำหนดในการสร้าง request body
+
   try {
     const response = await fetch('/api/getUserProfile', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ [type]: value }), // ส่ง value โดยใช้ type เป็น key (username หรือ email)
+      body: JSON.stringify(requestBody), // ส่งค่า requestBody ตาม type ที่กำหนด
     });
 
     const result = await response.json();
@@ -84,8 +86,8 @@ export const handleFollow = async (
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        // ถ้ามี email ให้ส่ง email แทน username
-        ...(email ? { email } : { username }), // ส่ง email ถ้ามีค่า, ถ้าไม่มีให้ส่ง username
+        // ส่ง email ถ้ามี, ถ้าไม่มีให้ส่ง username
+        ...(email ? { email } : { username }),
         target,
         action: isFollowing ? 'unfollow' : 'follow',
       }),

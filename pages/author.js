@@ -31,6 +31,7 @@ const Author = () => {
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [loading, setLoading] = useState(true); // เริ่มต้นเป็น true
   const router = useRouter();
+  console.log(userProfile);
   const toggleModal = () => setOpenModal(!openModal);
   const handleProfileUpdate = (newUsername) => {
     console.log('Updated username:', newUsername);
@@ -38,12 +39,11 @@ const Author = () => {
       .push(`/author?author=${newUsername || authorInfo?.username}`)
       .then(() => router.reload());
   };
-
+  console.log(authorInfo?.username);
   const handleImageClick = (index) => {
     setSelectedImageIndex(index);
     setOpenModalComment(true);
   };
-
   const toggleModalComment = () => setOpenModalComment(!openModalComment);
 
   useEffect(() => {
@@ -59,8 +59,17 @@ const Author = () => {
         const authorInfoData = await fetchAuthorInfo(authorFromUrl);
         setAuthorInfo(authorInfoData);
 
-        if (parsedUser?.username) {
-          const userProfileData = await fetchUserProfile(parsedUser.username);
+        if (parsedUser) {
+          // เลือกใช้ email แทน username ถ้ามี user.id
+          const identifier = parsedUser.id
+            ? parsedUser.email
+            : parsedUser.username;
+          const identifierType = parsedUser.id ? 'email' : 'username';
+
+          const userProfileData = await fetchUserProfile(
+            identifier,
+            identifierType
+          );
           setUserProfile(userProfileData);
 
           if (userProfileData?.following?.includes(authorInfoData?.username)) {
@@ -88,19 +97,28 @@ const Author = () => {
     }
   }, [router.query]);
 
-  const handleFollowClick = async () => {
+  const handleFollowClick = async (username) => {
     setLoading(true);
-    if (user && authorInfo?.username) {
+    if (user && username) {
+      const identifier = user.id ? user.email : user.username;
+      console.log(identifier, username); // ตรวจสอบค่าที่ส่ง
+
+      // เรียกใช้ handleFollow และส่งค่า identifier และ target ที่เหมาะสม
       const success = await handleFollow(
-        user.username,
-        authorInfo.username,
-        isFollowing
+        identifier,
+        username,
+        isFollowing,
+        user.email // ส่ง email แทน username เมื่อมี user.id
       );
+
       if (success) {
         setIsFollowing(!isFollowing);
 
-        const updatedAuthorInfo = await fetchAuthorInfo(authorInfo.username);
+        // อัปเดตข้อมูล authorInfo หลังการติดตาม/เลิกติดตามสำเร็จ
+        const updatedAuthorInfo = await fetchAuthorInfo(username);
         setAuthorInfo(updatedAuthorInfo);
+        setLoading(false);
+      } else {
         setLoading(false);
       }
     }
@@ -182,14 +200,14 @@ const Author = () => {
                   <>
                     {!isFollowing ? (
                       <button
-                        onClick={handleFollowClick}
+                        onClick={() => handleFollowClick(authorInfo.username)}
                         className="ml-2 text-md rounded-lg text-white bg-[#0095f6] p-1 px-5"
                       >
                         ติดตาม
                       </button>
                     ) : (
                       <button
-                        onClick={handleFollowClick}
+                        onClick={() => handleFollowClick(authorInfo.username)}
                         className="ml-2 text-md rounded-lg text-black bg-[#efefef] p-1 px-5"
                       >
                         กำลังติดตาม

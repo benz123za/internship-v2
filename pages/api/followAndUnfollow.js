@@ -19,7 +19,7 @@ export default async function handler(req, res) {
 
   try {
     const { username, email, target } = req.body; // เพิ่ม email เข้ามาใน body
-
+    console.log(username, email, target);
     // ตรวจสอบว่า target มีการส่งมาหรือไม่
     if (!target) {
       return res.status(400).json({ error: 'Target is required' });

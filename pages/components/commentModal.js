@@ -24,9 +24,9 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
   const [authorInfo, setAuthorInfo] = useState(null);
   const [loading, setLoading] = useState(false);
   const [openModal, setOpenModal] = useState(false);
-  console.log(user);
+  // console.log(user);
   const router = useRouter();
-  console.log(userProfile);
+  // console.log(userProfile);
   const toggleModal = () => {
     setOpenModal(!openModal);
   };
@@ -43,8 +43,14 @@ const CommentModal = ({ isOpen, onClose, image, user }) => {
       const cookieUser = Cookies.get('user');
       const parsedUser = cookieUser ? JSON.parse(cookieUser) : null;
 
-      if (parsedUser?.username) {
-        const profile = await fetchUserProfile(parsedUser.username);
+      if (parsedUser) {
+        // ใช้ email แทน username หากมี user.id
+        const identifier = parsedUser.id
+          ? parsedUser.email
+          : parsedUser.username;
+        const identifierType = parsedUser.id ? 'email' : 'username';
+
+        const profile = await fetchUserProfile(identifier, identifierType);
         setUserProfile(profile);
 
         if (profile?.following?.includes(image?.author)) {
