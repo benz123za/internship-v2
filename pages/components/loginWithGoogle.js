@@ -5,9 +5,9 @@ import { db, auth } from '../../lib/db';
 import Cookies from 'js-cookie'; // นำเข้า js-cookie สำหรับจัดการ cookies
 import { useRouter } from 'next/router'; // ใช้สำหรับการเปลี่ยนเส้นทาง
 
-const LoginWithGoogle = () => {
+const LoginWithGoogle = ({ type }) => {
   const router = useRouter();
-
+  console.log(type);
   const handleLogin = async () => {
     const provider = new GoogleAuthProvider();
 
@@ -93,7 +93,7 @@ const LoginWithGoogle = () => {
         className="w-10 h-10"
         src="https://cdn1.iconfinder.com/data/icons/google-s-logo/150/Google_Icons-09-512.png"
       />
-      Login with Google
+      {type} with Google
     </button>
   );
 };

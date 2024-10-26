@@ -1,7 +1,7 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import React, { useState } from 'react';
-import Cookies from 'js-cookie'; // นำเข้า js-cookie
+import Cookies from 'js-cookie';
 import LoginWithGoogle from './components/loginWithGoogle';
 
 const Login = () => {
@@ -12,9 +12,8 @@ const Login = () => {
 
   // ฟังก์ชันสำหรับเรียก API Login แบบปกติ
   const handleLogin = async (e) => {
-    e.preventDefault(); // ป้องกันการรีเฟรชหน้า
+    e.preventDefault();
 
-    // ตรวจสอบว่ามีการกรอกชื่อผู้ใช้และรหัสผ่านหรือไม่
     if (!username || !password) {
       alert('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
       return;
@@ -32,16 +31,14 @@ const Login = () => {
       const result = await response.json();
 
       if (response.ok) {
-        // หากเข้าสู่ระบบสำเร็จ
         console.log('เข้าสู่ระบบสำเร็จ:', result);
         if (checked) {
-          Cookies.set('user', JSON.stringify(result.user), { expires: 30 }); // เก็บข้อมูลใน cookies
+          Cookies.set('user', JSON.stringify(result.user), { expires: 30 });
         } else {
-          Cookies.set('user', JSON.stringify(result.user)); // ไม่ระบุวันหมดอายุ
+          Cookies.set('user', JSON.stringify(result.user));
         }
         router.back();
       } else {
-        // หากเข้าสู่ระบบไม่สำเร็จ
         console.error('Error:', result.error);
         alert(`Login failed: ${result.error}`);
       }
@@ -56,16 +53,25 @@ const Login = () => {
   };
 
   return (
-    <div className="flex justify-center items-center h-screen bg-gray-100 font-kimchi">
+    <div className="relative flex justify-center items-center h-screen bg-gray-100 font-kimchi">
       <Head>
         <title>Login Page</title>
       </Head>
+
+      {/* ปุ่ม Back to home */}
+      <button
+        onClick={() => router.push('/')} // นำทางไปหน้าแรกเมื่อคลิกปุ่ม
+        className="w-28 h-10 border-2 border-black rounded-md absolute top-4 left-4"
+      >
+        Back to home
+      </button>
+
       <div className="bg-white p-8 rounded-lg shadow-md w-96">
         <h1 className="text-4xl font-bold text-center mb-6">
           Login to ARTBANBAN
         </h1>
 
-        <LoginWithGoogle />
+        <LoginWithGoogle type="Login" />
 
         <form onSubmit={handleLogin} className="flex flex-col">
           <input
@@ -83,19 +89,15 @@ const Login = () => {
             onChange={(e) => setPassword(e.target.value)}
           />
           <label className="flex items-center mb-4">
-            <div
-              onClick={toggleChecked}
-              className={`w-10 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-300 ${
-                checked ? 'bg-green-500' : 'bg-gray-300'
-              }`}
+            <button
+              type="button"
+              onClick={() => {
+                router.push('./register');
+              }}
+              className="text-md ml-1 text-purple-600 underline"
             >
-              <div
-                className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
-                  checked ? 'translate-x-4' : ''
-                }`}
-              ></div>
-            </div>
-            <span className="text-sm ml-3">Remember Me</span>
+              Don't have an account?
+            </button>
           </label>
           <button
             type="submit"
