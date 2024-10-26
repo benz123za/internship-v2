@@ -13,6 +13,14 @@ export function middleware(req) {
     console.log('Redirecting to /');
     return NextResponse.redirect(new URL('/', req.url));
   }
+  if (user && pathname === '/login') {
+    console.log('Redirecting to /home');
+    return NextResponse.redirect(new URL('/home', req.url));
+  }
+  if (user && pathname === '/register') {
+    console.log('Redirecting to /home');
+    return NextResponse.redirect(new URL('/home', req.url));
+  }
 
   return NextResponse.next();
 }

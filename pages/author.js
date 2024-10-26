@@ -256,7 +256,7 @@ const Author = () => {
                 <img
                   src={image?.image_url}
                   alt={image.alt}
-                  className="w-full h-auto object-cover rounded-md mb-4 bg-[#f0f0f0]"
+                  className="w-full h-auto object-cover rounded-3xl mb-4 bg-[#f0f0f0]"
                 />
               </button>
             </div>

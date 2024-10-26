@@ -18,7 +18,7 @@ const MyFavPosts = () => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [authorInfo, setAuthorInfo] = useState([]);
   const [loading, setLoading] = useState(true); // เริ่มต้นเป็น true
-
+  console.log(user);
   const toggleModal = () => {
     setOpenModal(!openModal);
   };
@@ -34,6 +34,7 @@ const MyFavPosts = () => {
   const toggleModalComment = () => {
     setOpenModalComment(!openModalComment);
   };
+  console.log(images);
 
   useEffect(() => {
     const fetchUserProfile = async (identifier, type) => {
@@ -71,14 +72,17 @@ const MyFavPosts = () => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            [type]: identifier, // ใช้ key เป็น email หรือ username
+            identifier: identifier,
+            type,
           }),
         });
 
         const result = await response.json();
 
         if (response.ok) {
-          setImages(result.data);
+          // ตรวจสอบว่าทุกโพสต์มีข้อมูลภาพหรือไม่
+          const validImages = result.data.filter((post) => post.image_url);
+          setImages(validImages); // แสดงเฉพาะโพสต์ที่มีรูปภาพ
         } else {
           console.error('Error:', result.error);
         }
@@ -151,7 +155,7 @@ const MyFavPosts = () => {
       </div>
 
       {/* Profile Info */}
-      <div className="flex items-center space-x-4 justify-center py-10">
+      <div className="flex items-center space-x-4 justify-center pt-10">
         <div className="pr-10">
           <img
             src={authorInfo?.profile_image || 'https://via.placeholder.com/150'}
@@ -185,25 +189,23 @@ const MyFavPosts = () => {
           </div>
         </div>
       </div>
-
+      <div className="flex justify-center text-8xl mb-1">Favorite Posts</div>
       {/* Masonry Layout สำหรับแสดงโพสต์ */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 p-4 mx-auto max-w-7xl">
         {images.map((image, index) => (
           <div
             key={image.id}
-            className="break-inside-avoid bg-white rounded-lg shadow-md border border-gray-300 mb-4 cursor-pointer"
+            className="break-inside-avoid bg-white rounded-3xl shadow-md border border-gray-300 mb-4 cursor-pointer"
             onClick={() => handleImageClick(index)}
           >
             <img
               src={image.image_url}
               alt="Favorite Post"
-              className="w-full h-auto max-w-full rounded-lg"
+              className="w-full h-auto max-w-full rounded-3xl"
             />
             <div className="text-black mt-2 p-2">
               <p className="font-bold">{image.author}</p>
-              <p className="text-sm">
-                {image.caption || 'No caption provided'}
-              </p>
+              <p className="text-sm">{image?.title || 'No caption provided'}</p>
             </div>
           </div>
         ))}

@@ -113,7 +113,7 @@ const Home = () => {
       <div className="p-20">
         <div
           className="masonry-grid"
-          style={{ columnCount: 3, columnGap: '16px' }}
+          style={{ columnCount: 4, columnGap: '16px' }} // เปลี่ยน columnCount เป็น 4
         >
           {imagesToDisplay.map((image, index) => (
             <div
@@ -132,7 +132,7 @@ const Home = () => {
                 <img
                   src={image.image_url}
                   alt={image.alt}
-                  className="w-full h-auto object-cover rounded-md mb-4 bg-[#f0f0f0]"
+                  className="w-full h-auto object-cover rounded-3xl mb-4 bg-[#f0f0f0]"
                 />
               </button>
             </div>

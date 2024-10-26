@@ -13,7 +13,7 @@ const ProfileToggle = ({ email }) => {
   const [user, setUser] = useState(null);
   const navRef = useRef(null);
   const router = useRouter();
-console.log(email)
+  console.log(email);
   // ฟังก์ชันเพื่อสลับการแสดง nav เมื่อคลิกปุ่ม
   const handleToggle = () => {
     setIsOpen(!isOpen);
@@ -55,7 +55,7 @@ console.log(email)
       setIsOpen(false);
     }
   };
-
+  console.log(user);
   useEffect(() => {
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside);

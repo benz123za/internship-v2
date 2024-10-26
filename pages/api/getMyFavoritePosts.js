@@ -1,13 +1,5 @@
 import { db } from '../../lib/db'; // Firestore instance
-import {
-  collection,
-  getDocs,
-  query,
-  where,
-  doc,
-  getDoc,
-  orderBy,
-} from 'firebase/firestore'; // Firestore methods
+import { collection, getDocs, query, where, orderBy } from 'firebase/firestore'; // Firestore methods
 
 export default async function handler(req, res) {
   // ตรวจสอบว่า method เป็น POST หรือไม่
@@ -16,16 +8,20 @@ export default async function handler(req, res) {
     return res.status(405).end(`Method ${req.method} Not Allowed`);
   }
 
-  // ตรวจสอบว่าใน body ของ request มี username มาหรือไม่
-  const { username } = req.body;
-  if (!username) {
-    return res.status(400).json({ error: 'โปรดระบุ username' });
+  // ดึง identifier และ type จาก body ของ request
+  const { identifier, type } = req.body;
+  console.log("-------------------",identifier, type);
+  // ตรวจสอบว่า identifier และ type มีอยู่และ type เป็น username หรือ email
+  if (!identifier || !type || !['username', 'email'].includes(type)) {
+    return res
+      .status(400)
+      .json({ error: 'โปรดระบุ identifier และ type ที่ถูกต้อง' });
   }
 
   try {
-    // สร้าง query สำหรับดึงข้อมูล user จากคอลเลกชัน 'users' โดยกรองตาม username
+    // สร้าง query สำหรับดึงข้อมูล user จากคอลเลกชัน 'users' โดยกรองตาม type
     const usersRef = collection(db, 'users');
-    const q = query(usersRef, where('username', '==', username)); // กรองเฉพาะที่ username ตรงกับ username
+    const q = query(usersRef, where(type, '==', identifier)); // กรองตามค่า type ที่ส่งมา (username หรือ email)
 
     // ดึงข้อมูลผู้ใช้จาก Firestore
     const querySnapshot = await getDocs(q);
@@ -35,7 +31,7 @@ export default async function handler(req, res) {
       return res.status(404).json({ error: 'ไม่พบข้อมูลผู้ใช้' });
     }
 
-    // ดึงข้อมูลผู้ใช้จากเอกสารแรก (กรณี username เป็นเอกสารเดียว)
+    // ดึงข้อมูลผู้ใช้จากเอกสารแรก (กรณี identifier เป็นเอกสารเดียว)
     const userDoc = querySnapshot.docs[0];
     const userData = userDoc.data();
 

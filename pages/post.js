@@ -31,13 +31,12 @@ const Post = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col items-center bg-[url('/image/paper_texture.jpg')] bg-cover bg-no-repeat">
+    <div className="min-h-screen flex flex-col items-center bg-[url('/image/paper_texture.jpg')] bg-cover bg-no-repeat font-kimchi">
       {/* Header */}
       <div className="bg-black text-white flex justify-between items-center p-4 w-full sticky top-0 z-10">
         <button
           onClick={() => router.push('./home')}
           className="mx-5 text-5xl font-bold"
-          style={{ fontFamily: "'Indie Flower', cursive" }}
         >
           ARTBANBAN
         </button>
@@ -102,8 +101,8 @@ const Post = () => {
                     หรือลากแล้ววางที่นี่
                   </p>
                   <p className="text-xs text-gray-500 text-center">
-                    เราขอแนะนำให้ใช้ไฟล์คุณภาพสูงประเภท .jpg ที่มีขนาดไม่เกิน
-                    20MB หรือ .mp4 ที่มีขนาดไม่เกิน 200MB
+                    เราขอแนะนำให้ใช้ไฟล์คุณภาพสูงประเภท .jpg หรือ .png
+                    ที่มีขนาดไม่เกิน 20MB
                   </p>
                 </div>
               )}

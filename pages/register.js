@@ -7,6 +7,7 @@ const RegisterPage = () => {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState(''); // เพิ่ม confirmPassword
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const router = useRouter();
@@ -15,6 +16,12 @@ const RegisterPage = () => {
     event.preventDefault();
     setErrorMessage('');
     setSuccessMessage('');
+
+    // ตรวจสอบว่ารหัสผ่านและ confirmPassword ตรงกันหรือไม่
+    if (password !== confirmPassword) {
+      setErrorMessage('Passwords do not match. Please try again.');
+      return;
+    }
 
     try {
       const response = await fetch('/api/register', {
@@ -36,6 +43,8 @@ const RegisterPage = () => {
       setUsername('');
       setEmail('');
       setPassword('');
+      setConfirmPassword('');
+      router.push('./login');
     } catch (error) {
       setErrorMessage('Failed to connect to the server.');
       console.error('Error during registration:', error);
@@ -46,8 +55,8 @@ const RegisterPage = () => {
     <>
       <div className="relative bg-gray-100 font-kimchi h-screen">
         <button
-          onClick={() => router.push('./home')} // นำทางไปหน้าแรกเมื่อคลิกปุ่ม
-          className="w-28 h-10 border-2 border-black rounded-md absolute top-5 left-5" // ใช้ absolute ตำแหน่ง top-4 และ left-4
+          onClick={() => router.push('./home')}
+          className="w-28 h-10 border-2 border-black rounded-md absolute top-5 left-5"
         >
           Back to home
         </button>
@@ -94,6 +103,14 @@ const RegisterPage = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
+              <input
+                type="password"
+                placeholder="Confirm Password"
+                className="border-2 border-gray-300 p-2 mb-3 text-lg rounded-md"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+              />
               <button
                 type="button"
                 onClick={() => {
@@ -101,7 +118,7 @@ const RegisterPage = () => {
                 }}
                 className="text-md ml-1 text-purple-600 underline justify-start flex"
               >
-                Already have account
+                Already have an account
               </button>
               <button
                 type="submit"
