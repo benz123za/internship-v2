@@ -10,6 +10,11 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        ludicrous: ['Ludicrous', 'sans-serif'],
+        stencil: ['Ludicrous-Stencil', 'sans-serif'],
+        kimchi: ['Kimchi-bold', 'sans-serif'], // ฟอนต์ Kimchi
+      },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-conic':
@@ -17,5 +22,8 @@ module.exports = {
       },
     },
   },
-  plugins: [require('flowbite/plugin')],
+  plugins: [
+    require('flowbite/plugin'), // ปลั๊กอินสำหรับ Flowbite
+    require('tailwind-scrollbar-hide'), // ปลั๊กอินสำหรับซ่อน scrollbar
+  ],
 };
