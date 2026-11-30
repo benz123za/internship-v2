@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Artlume tokens — RGB triplets so Tailwind can apply alpha. */
+:root {
+  --paper: 246 242 234;   /* warm gallery paper */
+  --surface: 255 253 249;
+  --sunken: 236 230 219;
+  --ink: 24 20 16;
+  --muted: 110 101 90;
+  --line: 222 214 201;
+  --lume: 226 83 45;      /* vermilion — the single accent */
+  --lume-ink: 255 247 240;
+  --moss: 74 103 65;
+  --danger: 185 38 38;
+  --shadow: 40 28 16;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: 20 18 16;
+    --surface: 30 27 24;
+    --sunken: 14 12 11;
+    --ink: 240 234 224;
+    --muted: 160 150 138;
+    --line: 52 47 42;
+    --lume: 242 112 74;
+    --lume-ink: 24 12 6;
+    --moss: 140 176 128;
+    --danger: 239 104 104;
+    --shadow: 0 0 0;
+    color-scheme: dark;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    /* subtle paper grain */
+    background-image: radial-gradient(rgb(var(--ink) / 0.035) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+  ::selection {
+    @apply bg-lume text-lume-ink;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-lume ring-offset-2 ring-offset-paper;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10;
+  }
+  .eyebrow {
+    @apply text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-muted;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, rgb(var(--sunken)) 0%, rgb(var(--line)) 50%, rgb(var(--sunken)) 100%);
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

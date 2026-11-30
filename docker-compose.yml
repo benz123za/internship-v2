@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: artlume-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: artlume
+      POSTGRES_PASSWORD: artlume
+      POSTGRES_DB: artlume
+    ports:
+      - "5442:5432"
+    volumes:
+      - artlume-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U artlume -d artlume"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  artlume-pgdata:
